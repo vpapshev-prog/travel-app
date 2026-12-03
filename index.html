@@ -3,284 +3,438 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2457f5">
 <title>Маршруты по городам</title>
+<script>(function(){var d="light";try{var s=JSON.parse(localStorage.getItem("bkk-app-v4")||localStorage.getItem("bkk-app-v3")||"{}");if(localStorage.getItem("bkk-app-design-v5")&&s.theme==="dark")d="dark";}catch(e){}document.documentElement.setAttribute("data-theme",d);})();</script>
 <style>
-  :root { --bg:#fdf6f0; --card:#ffffff; --text:#3b2f2a; --muted:#8a7a72; --line:#ece3da; --accent:#e0875c; --track:#f0e2d8; --done:#2e9e5b; --input:#fdfaf7; --chip:#ffffff; --nav:#ffffff; }
-  :root[data-theme="dark"] { --bg:#1b1816; --card:#262220; --text:#f1e9e3; --muted:#a39890; --line:#3a332f; --accent:#e89a72; --track:#3a332f; --done:#3cb873; --input:#1f1b19; --chip:#262220; --nav:#211d1b; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding:64px 0 88px; }
-  .wrap { padding:0 16px; }
-  .topbar { position:fixed; top:0; left:0; right:0; height:52px; display:flex; align-items:center; justify-content:space-between; padding:0 16px; background:var(--bg); border-bottom:0.5px solid var(--line); z-index:10; }
-  .topbar .title { font-size:16px; font-weight:500; }
-  .icon-btn { width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--chip); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
-  .icon-btn svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-  h1 { font-size:20px; font-weight:500; margin:4px 0 12px; }
-  h2 { font-size:16px; font-weight:500; margin:16px 0 8px; }
-  .muted { color:var(--muted); font-size:12px; }
-  .head { background:var(--card); border-radius:24px; padding:16px; display:flex; align-items:center; gap:14px; margin-bottom:12px; }
-  .ring { width:64px; height:64px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:conic-gradient(var(--done) calc(var(--p,0) * 1%), var(--track) 0); }
-  .ring span { width:50px; height:50px; border-radius:50%; background:var(--card); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:500; }
-  .card { background:var(--card); border-radius:20px; padding:12px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start; }
-  .card.done { opacity:.7; }
-  .num { width:32px; height:32px; border-radius:50%; border:2px solid var(--accent); background:transparent; color:var(--text); font-size:12px; font-weight:500; display:flex; align-items:center; justify-content:center; flex-shrink:0; cursor:pointer; padding:0; font-family:inherit; }
-  .num.mine { border-color:var(--accent); background:var(--accent); color:#fff; }
-  .card.done .num { background:var(--done); border-color:var(--done); color:#fff; }
-  .info { flex:1; min-width:0; }
-  .name { font-size:14px; font-weight:500; margin:0; }
-  .short { font-size:12px; color:var(--muted); margin:3px 0 0; line-height:1.4; }
-  .detail { display:none; font-size:13px; line-height:1.5; margin:8px 0 0; padding-top:8px; border-top:0.5px solid var(--line); }
-  .card.open .detail { display:block; }
-  .actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
-  .actions a, .actions button { font-size:12px; padding:5px 10px; border-radius:12px; border:1px solid var(--line); background:var(--chip); color:var(--text); text-decoration:none; cursor:pointer; font-family:inherit; }
-  .actions button.on { background:var(--done); border-color:var(--done); color:#fff; }
-  .actions button.want.on { background:var(--accent); border-color:var(--accent); }
-  .city { background:var(--card); border-radius:24px; padding:16px; margin-bottom:10px; cursor:pointer; border:none; width:100%; text-align:left; color:var(--text); font-family:inherit; display:flex; align-items:center; gap:14px; }
-  .city.soon { opacity:.5; cursor:default; }
-  .city-title { font-size:17px; font-weight:500; margin:0; }
-  .meta { font-size:11px; color:var(--muted); margin:2px 0 0; }
-  .tools { display:flex; gap:8px; margin:0 0 8px; }
-  .tools .btn { flex:1; margin:0; }
-  .geo-status { font-size:12px; line-height:1.4; color:var(--text); background:var(--card); border-radius:12px; padding:8px 10px; margin:0 0 8px; }
-  .geo-status a { color:var(--accent); font-weight:500; }
-  .chips.flow { flex-wrap:wrap; overflow:visible; padding-bottom:0; }
-  .flabel { font-size:11px; color:var(--muted); margin:8px 0 4px; }
-  .fpanel { background:var(--card); border-radius:16px; padding:2px 12px 10px; margin-bottom:8px; }
-  .fpanel .chips { margin-bottom:0; }
-  .cnt { opacity:.6; font-size:11px; margin-left:2px; }
-  .chips { display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:8px; }
-  .chip { flex-shrink:0; font-size:12px; padding:6px 12px; border-radius:14px; border:1px solid var(--line); background:var(--chip); color:var(--text); cursor:pointer; font-family:inherit; }
-  .chip.sel { background:var(--text); color:var(--bg); border-color:var(--text); }
-  input.search, textarea, input.field, select.field { width:100%; font-family:inherit; font-size:14px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--input); color:var(--text); margin-bottom:8px; }
-  textarea { min-height:110px; resize:vertical; font-size:12px; }
-  .btn { font-size:14px; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--chip); color:var(--text); cursor:pointer; font-family:inherit; margin-right:6px; margin-bottom:6px; }
-  .btn.primary { background:var(--text); color:var(--bg); border-color:var(--text); }
-  .btn.danger { color:#c0392b; }
-  .stat { background:var(--card); border-radius:16px; padding:12px; flex:1 1 calc(50% - 8px); }
-  .stat b { display:block; font-size:22px; font-weight:500; }
-  .stats { display:flex; gap:8px; flex-wrap:wrap; }
-  .bar { height:10px; background:var(--track); border-radius:6px; overflow:hidden; margin:8px 0 4px; }
-  .bar > div { height:100%; background:var(--done); width:0; }
-  #map { height:clamp(170px, 30vh, 260px); border-radius:20px; margin:0 0 8px; }
-  .sticky-map { position:sticky; top:52px; z-index:5; background:var(--bg); margin:0 -16px 8px; padding:8px 16px 4px; border-bottom:0.5px solid var(--line); }
-  .sticky-map .tools { margin:0 0 4px; }
-  .sticky-map .tools .btn { padding:8px 4px; font-size:13px; }
-  .sticky-map.collapsed #map { display:none; }
-  .geo-status { position:relative; padding-right:30px; }
-  .geo-status .x { position:absolute; right:6px; top:6px; border:none; background:none; color:var(--muted); font-size:14px; cursor:pointer; padding:2px 4px; }
-  :root[data-theme="dark"] .leaflet-tile-pane { filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.8); }
-  :root[data-theme="dark"] .leaflet-container { background:#1b1816; }
-  :root[data-theme="dark"] .leaflet-container .leaflet-control-attribution { background:rgba(38,34,32,.85); color:var(--muted); }
-  :root[data-theme="dark"] .leaflet-container .leaflet-control-attribution a { color:var(--accent); }
-  :root[data-theme="dark"] .leaflet-bar a { background:#262220; color:#f1e9e3; border-bottom-color:#3a332f; }
-  :root[data-theme="dark"] .leaflet-bar a:hover { background:#332d2a; }
-  .back { background:none; border:none; color:var(--accent); font-size:14px; cursor:pointer; padding:0; margin-bottom:8px; font-family:inherit; }
-  .marker { width:28px; height:28px; line-height:28px; border-radius:50%; background:var(--text); color:var(--bg); text-align:center; font-size:12px; font-weight:500; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.35); }
-  .marker.done { background:var(--done); color:#fff; }
-  .marker.mine { background:var(--accent); color:#fff; }
-  .empty { text-align:center; color:var(--muted); font-size:14px; padding:24px 8px; }
-  nav { position:fixed; bottom:0; left:0; right:0; background:var(--nav); border-top:0.5px solid var(--line); display:flex; padding:8px 0 calc(8px + env(safe-area-inset-bottom,0)); z-index:10; }
-  nav button { flex:1; background:none; border:none; color:var(--muted); font-size:11px; cursor:pointer; font-family:inherit; display:flex; flex-direction:column; align-items:center; gap:3px; }
-  nav button.active { color:var(--text); font-weight:500; }
-  nav svg { width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-  .planner-box { background:var(--card); border-radius:18px; padding:14px; margin:0 0 12px; }
-  .planner-row { display:flex; gap:8px; align-items:center; margin:8px 0; }
-  .planner-row > * { min-width:0; }
-  .plan-item { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px; margin:7px 0; }
-  .plan-item.done { opacity:.62; }
-  .plan-actions { display:flex; gap:5px; flex-wrap:wrap; margin-top:8px; }
-  .plan-actions button { border:1px solid var(--line); background:var(--chip); color:var(--text); border-radius:9px; padding:5px 8px; font:12px inherit; cursor:pointer; }
-  .city-tools { display:flex; gap:8px; margin:0 0 12px; }
-  .city-tools .btn { flex:1; margin:0; }
-  .country-label { font-size:13px; font-weight:600; margin:18px 0 8px; }
-  .hidden { display:none !important; }
-  /* План дня: отдельная светлая, воздушная визуальная система */
-  #tab-plan { margin: -12px -16px 0; padding: 18px 16px 28px; min-height: calc(100vh - 132px); background:#edf5ff; color:#1e2d43; }
-  #tab-plan .muted { color:#71839b; }
-  .plan-hero { padding:8px 2px 16px; }
-  .plan-hero h1 { font-size:25px; font-weight:650; letter-spacing:-.5px; margin:0 0 5px; color:#1c2d45; }
-  .plan-city-card, .plan-overview, .plan-stop, .plan-add-card { background:#fff; border:1px solid rgba(120,155,198,.12); border-radius:22px; box-shadow:0 5px 18px rgba(65,105,155,.055); }
-  .plan-city-card { padding:14px 16px; margin-bottom:12px; }
-  .plan-city-card label { display:block; font-size:11px; color:#7a8ba1; margin-bottom:6px; }
-  #plan-city { width:100%; margin:0; border:0; padding:3px 22px 3px 0; background:#fff; color:#243b59; font-size:16px; font-weight:650; outline:none; }
-  .plan-date-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:16px 2px 12px; }
-  .plan-date-row h2 { margin:0; font-size:18px; font-weight:650; color:#20344f; }
-  #plan-date { width:auto; min-width:145px; margin:0; background:#fff; border:1px solid #dce8f7; border-radius:13px; color:#304967; padding:9px 10px; }
-  .plan-overview { display:flex; gap:0; padding:15px 8px; margin-bottom:18px; }
-  .plan-overview > div { flex:1; text-align:center; border-right:1px solid #edf1f7; }
-  .plan-overview > div:last-child { border:0; }
-  .plan-overview strong { display:block; color:#24456e; font-size:20px; font-weight:700; }
-  .plan-overview span { display:block; margin-top:3px; color:#8494a9; font-size:10px; }
-  .plan-section-title { display:flex; align-items:center; justify-content:space-between; margin:0 2px 10px; }
-  .plan-section-title h2 { margin:0; color:#20344f; font-size:17px; font-weight:650; }
-  .plan-section-title span { font-size:11px; color:#8293a8; }
-  #plan-list { position:relative; }
-  #plan-list:before { content:""; position:absolute; left:17px; top:15px; bottom:20px; width:2px; background:#d9e8fb; }
-  .plan-stop-wrap { position:relative; display:flex; gap:11px; margin:0 0 10px; align-items:stretch; }
-  .plan-index { z-index:1; flex:0 0 35px; width:35px; height:35px; border-radius:13px; display:flex; align-items:center; justify-content:center; background:#e1efff; color:#3978c5; font-size:13px; font-weight:700; border:3px solid #edf5ff; }
-  .plan-stop { flex:1; min-width:0; padding:12px 13px; }
-  .plan-stop.done { opacity:.62; }
-  .plan-stop-top { display:flex; align-items:center; gap:8px; }
-  .plan-stop-top strong { flex:1; min-width:0; font-size:14px; color:#273c58; }
-  .plan-stop-top input[type=time] { width:100px; border:0; background:#f2f7fd; border-radius:9px; color:#3e6796; padding:6px; font:12px inherit; }
-  .plan-stop .duration-row { display:flex; align-items:center; gap:8px; margin-top:9px; color:#8292a7; font-size:11px; }
-  .plan-stop .duration-row input { width:66px; padding:6px 7px; margin:0; border:1px solid #e6edf6; border-radius:9px; background:#f8fbff; color:#304967; font-size:12px; }
-  .plan-stop .note-input { margin:9px 0 0; border:0; border-radius:9px; background:#f7faff; font-size:12px; padding:8px 10px; }
-  .plan-actions { gap:5px; margin-top:9px; }
-  .plan-actions button { border:0; border-radius:9px; padding:6px 8px; background:#f0f5fb; color:#58718f; font-size:11px; }
-  .plan-actions button[data-plan-action="done"] { background:#e8f4ee; color:#27865b; }
-  .plan-add-card { padding:13px; margin-top:15px; }
-  .plan-add-card .planner-row { margin:0; }
-  .plan-add-card select { margin:0; border:1px solid #e4edf8; background:#f8fbff; }
-  .plan-add-card .btn.primary { margin:0; border:0; border-radius:12px; background:#347fd1; color:#fff; padding:11px 15px; }
-  .plan-empty { padding:24px 12px; text-align:center; color:#8294aa; font-size:13px; background:rgba(255,255,255,.7); border-radius:18px; }
-  nav button[data-tab="plan"].active { color:#347fd1; }
-  @media (prefers-color-scheme: dark) { :root[data-theme="dark"] #tab-plan { background:#182536; color:#e7f0fb; } :root[data-theme="dark"] .plan-city-card,:root[data-theme="dark"] .plan-overview,:root[data-theme="dark"] .plan-stop,:root[data-theme="dark"] .plan-add-card { background:#223247; border-color:#2d415b; } :root[data-theme="dark"] .plan-hero h1,:root[data-theme="dark"] .plan-date-row h2,:root[data-theme="dark"] .plan-section-title h2,:root[data-theme="dark"] .plan-stop-top strong { color:#e4effd; } :root[data-theme="dark"] #plan-city { background:#223247; color:#e4effd; } :root[data-theme="dark"] #plan-date,:root[data-theme="dark"] .plan-stop-top input[type=time],:root[data-theme="dark"] .plan-stop .duration-row input,:root[data-theme="dark"] .plan-stop .note-input,:root[data-theme="dark"] .plan-actions button,:root[data-theme="dark"] .plan-add-card select { background:#1b2a3d; color:#dce9f8; border-color:#354b65; } }
+:root{color-scheme:dark;--bg:#050d1c;--panel:#0d1b30;--panel2:#10233d;--text:#f1f7ff;--muted:#91a7c4;--line:#1d3858;--cyan:#00d7f5;--blue:#168dff;--violet:#8b65ff;--green:#32dfb4;--danger:#ff7189;--shadow:0 14px 34px rgba(0,0,0,.32);--nav:rgba(7,18,34,.94)}
+*{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}body{margin:0;min-height:100vh;padding:82px 0 calc(106px + env(safe-area-inset-bottom,0));font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--text);background:radial-gradient(ellipse at 85% -5%,rgba(0,154,255,.19),transparent 35%),radial-gradient(ellipse at 5% 24%,rgba(0,214,245,.07),transparent 30%),linear-gradient(180deg,#061225 0%,#071326 45%,#050d1c 100%);letter-spacing:-.015em}
+button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}.wrap{width:100%;max-width:680px;margin:0 auto;padding:0 18px}.topbar{position:fixed;z-index:30;top:0;left:0;right:0;height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100vw - 644px)/2));background:rgba(4,13,27,.88);border-bottom:1px solid rgba(57,119,170,.2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}.topbar:before{content:"➤";display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:linear-gradient(140deg,#00d9f5,#147aff);color:#00182c;font-size:19px;transform:rotate(-18deg);box-shadow:0 0 20px rgba(0,215,245,.25);margin-right:10px}.topbar .title{margin-right:auto;font-size:18px;font-weight:800;letter-spacing:-.5px;color:#f5f9ff}.icon-btn{width:42px;height:42px;border-radius:14px;border:1px solid #234568;background:linear-gradient(145deg,#102440,#0b1a2e);color:#c4e7ff;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 5px 16px rgba(0,0,0,.2)}.icon-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:25px;line-height:1.12;font-weight:820;letter-spacing:-.8px;margin:4px 0 12px;color:#f4f8ff}h2{font-size:17px;font-weight:760;letter-spacing:-.35px;margin:22px 0 10px;color:#f1f7ff}.muted,.meta,.short{color:var(--muted)}.muted{font-size:12px;line-height:1.5}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 14px}.section-heading h1{margin:0}.section-heading p{margin:5px 0 0}
+/* home dashboard hero */
+.home-hero{position:relative;overflow:hidden;min-height:178px;padding:20px;margin:0 0 18px;border:1px solid #15517a;border-radius:25px;background:radial-gradient(ellipse at 80% 10%,rgba(0,204,255,.26),transparent 34%),linear-gradient(125deg,#06172e 0%,#092c53 52%,#07172e 100%);box-shadow:0 14px 34px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.08)}.home-hero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 16% 25%,rgba(0,221,255,.65) 0 1px,transparent 2px),radial-gradient(circle at 70% 62%,rgba(36,164,255,.65) 0 1px,transparent 2px),linear-gradient(135deg,transparent 35%,rgba(0,182,255,.07) 36%,transparent 62%);background-size:45px 45px,67px 67px,100% 100%;opacity:.65}.home-hero:after{content:"";position:absolute;right:-20px;top:-35px;width:260px;height:230px;opacity:.34;background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'%3E%3Cpath d='M22 75l32-19 18 8 18-21 25 7 11 22 29-8 22 13 22-4 18 19 30-2 17 20-15 19-28 1-12 21-33-4-16 20-27-12-19 7-14-23-25-3-7-25-22-9zM194 170l19-9 22 7 12 23-19 16-22-8z' fill='%2300bdf4'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 14px #00baff)}.hero-kicker{position:relative;z-index:1;color:#66eaff;font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}.home-hero h1{position:relative;z-index:1;font-size:27px;max-width:250px;margin:12px 0 8px}.home-hero p{position:relative;z-index:1;margin:0;color:#a8c9e8;font-size:12px}.home-progress{position:relative;z-index:1;display:flex;align-items:center;gap:14px;margin-top:18px;padding:12px 14px;border:1px solid rgba(63,195,255,.3);border-radius:17px;background:rgba(3,19,39,.7);backdrop-filter:blur(8px)}.home-progress .ring{width:52px!important;height:52px!important;background:conic-gradient(var(--cyan) calc(var(--p,0)*1%),#254665 0);box-shadow:0 0 16px rgba(0,215,245,.16)}.home-progress .ring span{width:42px;height:42px;background:#0a1c33;color:white;font-size:12px;font-weight:800}.home-progress strong{display:block;font-size:14px}.home-progress small{display:block;color:#9bb8d7;font-size:11px;margin-top:3px}
+.home-section-title{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 11px}.home-section-title h2{margin:0;font-size:18px}.home-section-title span{font-size:11px;color:#78cfff}
+.city-tools{display:flex;gap:9px;margin:0 0 14px}.city-tools .btn{flex:1;margin:0}.country-row{position:relative;margin:0 0 12px}.country-card{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;justify-content:space-between;width:100%;min-height:140px;padding:16px;border:1px solid #23527c;border-radius:22px;text-align:left;color:#fff;background:radial-gradient(ellipse at 78% 20%,rgba(0,209,255,.25),transparent 35%),linear-gradient(120deg,#102f54,#0b1b32 72%);box-shadow:var(--shadow)}.country-card:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(3,12,26,.1),rgba(4,16,31,.08) 55%,rgba(4,16,31,.5)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 180'%3E%3Cpath d='M0 130l38-25 23 9 23-34 25 13 26-28 31 16 28-23 27 19 22-8 23 28 25-11 34 31 45-4v67H0z' fill='%230c8ac5' opacity='.18'/%3E%3Cpath d='M0 148l45-17 31 8 36-25 25 10 34-21 35 19 28-10 33 20 34-4 31 13 28-8v47H0z' fill='%2300d9f5' opacity='.12'/%3E%3C/svg%3E") right bottom/cover no-repeat}.country-card-main{display:flex;align-items:center;gap:12px}.country-flag{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:rgba(0,214,245,.14);border:1px solid rgba(71,222,255,.25);font-size:26px;box-shadow:0 0 18px rgba(0,200,255,.12)}.country-card strong{display:block;color:white;font-size:18px;font-weight:800}.country-card small{display:block;margin-top:4px;color:#9cc8e7;font-size:11px}.country-card .chevron{font-size:28px;color:#66dcff;align-self:center}.delete-mini{position:absolute;right:12px;top:12px;z-index:2;display:flex;align-items:center;gap:5px;padding:6px 9px;border-radius:10px;border:1px solid rgba(255,113,137,.28);background:rgba(255,80,110,.1);color:#ff9aaa;font-size:10px}.delete-mini svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}.country-row .country-card{padding-right:86px}.country-row .delete-mini{top:auto;bottom:12px}.delete-label{display:none}
+.country-detail-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.country-detail-head h1{margin:4px 0}.country-add-city{width:100%;margin:8px 0 14px!important}.city-row{position:relative;margin:0 0 10px}.city{display:flex;align-items:center;gap:14px;width:100%;padding:16px 14px;border-radius:19px;border:1px solid var(--line);background:linear-gradient(135deg,#102440,#0b1a2f);color:var(--text);text-align:left;box-shadow:var(--shadow)}.city-title{font-size:16px;font-weight:780;margin:0}.city.soon{opacity:.5}.city-row .import-city-btn{margin:6px 5px 0 0}.city-row .delete-mini{position:static;display:inline-flex;margin-top:6px}.ring{width:56px;height:56px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:50%;background:conic-gradient(var(--cyan) calc(var(--p,0)*1%),#254665 0);box-shadow:0 0 15px rgba(0,215,245,.13)}.ring span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#0d2038;color:#eafaff;font-size:12px;font-weight:800}
+/* route and place cards */
+.head{display:flex;align-items:center;gap:14px;padding:16px;margin:0 0 12px;border:1px solid #1b557d;border-radius:21px;background:linear-gradient(120deg,#102c4c,#0b1a31);box-shadow:var(--shadow)}.head .name{font-size:16px!important;color:#fff}.head .muted{color:#9bb8d7}.sticky-map{position:sticky;top:68px;z-index:8;margin:0 -18px 12px;padding:10px 18px 9px;background:rgba(5,14,29,.94);border-bottom:1px solid #193653;backdrop-filter:blur(16px)}#map{height:clamp(190px,32vh,270px);border:1px solid #1e4569;border-radius:19px;overflow:hidden;box-shadow:var(--shadow);background:#0b1b30}.sticky-map .tools{display:flex;gap:7px;margin:9px 0 0}.sticky-map .tools .btn{flex:1;padding:9px 6px;font-size:11px;margin:0}.tools{display:flex;gap:8px;margin:0 0 8px}.geo-status{position:relative;margin:0 0 10px;padding:11px 32px 11px 13px;border:1px solid #244362;border-radius:13px;background:#10223a;color:#c5dcf4;font-size:12px;line-height:1.5}.geo-status a,.back{color:#57dafa}.geo-status .x{position:absolute;right:7px;top:6px;border:0;background:none;color:#91a7c4}.back{display:inline-block;margin:0 0 12px;padding:5px 0;border:0;background:none;font-weight:750;font-size:13px}.search,input.search,input.field,textarea,select.field{width:100%;margin:0 0 9px;padding:12px 14px;border:1px solid #234261;border-radius:13px;background:#09182b;color:#eff8ff;font-size:13px;outline:none;color-scheme:dark}.search::placeholder,input::placeholder,textarea::placeholder{color:#7189a7}.search:focus,input.field:focus,textarea:focus,select.field:focus{border-color:#00c9ed;box-shadow:0 0 0 3px rgba(0,201,237,.1)}textarea{min-height:110px;resize:vertical;line-height:1.5}.card,.planner-box,.plan-item,.stat,.fpanel,.plan-add-card,.plan-city-card,.plan-overview,.plan-stop,.places-plan-target{background:linear-gradient(145deg,#10223b,#0b192e);border:1px solid #1d3858;box-shadow:var(--shadow)}.card{display:flex;align-items:flex-start;gap:12px;margin:0 0 10px;padding:14px;border-radius:18px}.card.done{opacity:.58}.num{width:36px;height:36px;flex-shrink:0;border-radius:12px;border:1px solid #2b668b;background:#123452;color:#73e8ff;font-weight:800}.num.mine{background:#7956e9;border-color:#a28bff;color:white}.card.done .num{background:var(--green);color:#05241d;border-color:var(--green)}.info{flex:1;min-width:0}.name{font-size:14px;font-weight:780;margin:0;color:#f4f8ff}.meta{font-size:10px;margin:5px 0;color:#829ab8}.short{font-size:12px;line-height:1.45;margin:5px 0;color:#a3b8d2}.detail{display:none;margin:9px 0 0;padding-top:9px;border-top:1px solid var(--line);font-size:12px;line-height:1.55;color:#b8cce3}.card.open .detail{display:block}.actions,.plan-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.actions a,.actions button,.plan-actions button{padding:7px 9px;border:1px solid #2a4667;border-radius:10px;background:#142b47;color:#b9d5ef;text-decoration:none;font-size:10px;font-weight:700}.actions button.on,.plan-actions button[data-plan-action="done"]{background:rgba(50,223,180,.15);border-color:rgba(50,223,180,.35);color:#55eac3}.actions button.want.on{background:rgba(139,101,255,.18);border-color:#6b55b9;color:#c7baff}.actions button.add-to-plan,.actions button.add-to-plan.in-plan{background:linear-gradient(120deg,#087ec9,#00b9d5);border-color:#18c8e9;color:#fff}.actions button:disabled{opacity:.7}.filters-box{margin-bottom:10px}.chips{display:flex;gap:7px;overflow-x:auto;padding:3px 0 8px;margin:0 0 6px}.chips.flow{flex-wrap:wrap;overflow:visible}.chip{flex-shrink:0;padding:7px 11px;border:1px solid #294563;border-radius:11px;background:#10233b;color:#a8c0da;font-size:10px;font-weight:700}.chip.sel{background:rgba(0,194,234,.17);border-color:#00bdda;color:#68eaff}.fpanel{padding:8px 12px 10px;border-radius:16px;margin-bottom:10px}.flabel{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7792b1;margin:8px 0 5px}.cnt{opacity:.65;font-size:10px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:0 5px 6px 0;padding:11px 14px;border:1px solid #2b4969;border-radius:12px;background:#122944;color:#d4e8fb;font-size:12px;font-weight:750}.btn.primary{border-color:#168fca;background:linear-gradient(120deg,#087bd1,#00b8d5);color:white;box-shadow:0 5px 18px rgba(0,168,222,.2)}.btn.danger{color:#ff8297;border-color:#6d3449}.empty,.plan-empty{padding:24px 14px;text-align:center;border:1px dashed #294663;border-radius:17px;background:rgba(13,29,49,.7);color:#91a7c4;font-size:13px;line-height:1.5}.stat{flex:1 1 calc(50% - 8px);padding:13px;border-radius:16px}.stats{display:flex;gap:8px;flex-wrap:wrap}.stat b{display:block;color:#54dff4;font-size:22px}.bar{height:8px;margin:8px 0 4px;border-radius:8px;background:#1e3856;overflow:hidden}.bar>div{height:100%;background:linear-gradient(90deg,#00cde9,#31dfb4)}
+/* planner */
+#tab-plan{margin:-10px -18px 0;padding:18px 18px 30px;min-height:calc(100vh - 150px);background:radial-gradient(ellipse at 90% 0,rgba(0,175,245,.12),transparent 35%),transparent;color:var(--text)}.plan-hero{padding:7px 2px 14px}.plan-hero h1{font-size:26px;margin:0 0 6px}.plan-hero .muted{margin:0}.plan-city-card,.plan-overview,.plan-stop,.plan-add-card{border-radius:19px;padding:14px;margin-bottom:11px}.plan-city-card label{display:block;margin-bottom:6px;font-size:10px;font-weight:800;letter-spacing:.12em;color:#83a1c2}.plan-city-card select,#plan-city,#plan-date,.plan-stop-top input[type=time],.plan-stop .duration-row input,.plan-stop .note-input,.plan-add-card select{background:#09182b;color:#eaf5ff;border:1px solid #284766;border-radius:11px}.plan-city-card select{width:100%;margin:0}.plan-date-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.plan-date-row h2{margin:14px 0}.plan-date-row input{width:auto;max-width:155px;margin:0}.plan-overview{display:flex;justify-content:space-around;gap:8px;text-align:center}.plan-overview>div{display:flex;flex-direction:column;gap:4px}.plan-overview strong{font-size:22px;color:#55dff4}.plan-overview span{font-size:9px;letter-spacing:.1em;color:#8da7c3}.plan-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px}.plan-section-title h2{margin:16px 0 9px}.plan-section-title span{font-size:10px;color:#8ba5c1}.plan-stop{padding:13px}.plan-stop-top strong{color:#f3f8ff}.plan-index{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(0,198,236,.16);color:#6beaff;border:1px solid #23617b}.plan-actions button{padding:6px 8px}.plan-add-card .planner-row{display:flex;gap:8px}.plan-add-card select{flex:1;min-width:0;margin:0}.plan-add-card .btn.primary{margin:0;white-space:nowrap}.planner-box,.plan-item{border-radius:17px;padding:13px;margin:8px 0}.plan-item.done{opacity:.6}
+/* other screens */
+.places-plan-target{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;margin-bottom:10px}.places-plan-target label{font-size:11px;color:#9ab3cf}.places-plan-target input{width:auto;min-width:0;margin:0;padding:7px;border:1px solid #284766;border-radius:9px;background:#09182b;color:#eef8ff;color-scheme:dark}.addform .row{display:flex;gap:8px}.addform .row>*{flex:1;min-width:0}.addform .muted{margin:3px 0 14px}.addform button{width:100%}#tab-profile h1{margin-top:5px}#tab-profile h2{margin-top:24px}#tab-profile p{line-height:1.6}#backup{min-height:160px}.country-label{margin:18px 2px 8px;color:#9cb7d3;font-size:12px;font-weight:800}.country-label:before{content:"";display:inline-block;width:4px;height:14px;margin-right:8px;border-radius:4px;background:var(--cyan);vertical-align:-2px}.marker{width:28px;height:28px;line-height:28px;border-radius:50%;background:#00bde9;color:#031629;text-align:center;font-size:11px;font-weight:900;border:2px solid #d5faff;box-shadow:0 0 12px rgba(0,214,245,.45)}.marker.done{background:#32dfb4;color:#06251e}.marker.mine{background:#9b7aff;color:white}.leaflet-container{background:#07172b}.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.7) contrast(.9) saturate(.7)}.leaflet-control-attribution{background:rgba(7,20,37,.9)!important;color:#829bb8!important}.leaflet-control-attribution a{color:#53d9f2!important}.leaflet-bar a{background:#102541!important;color:#e5f6ff!important;border-color:#284663!important}.toast{position:fixed;z-index:80;left:18px;right:18px;bottom:100px;max-width:600px;margin:auto;padding:12px 15px;border:1px solid #276080;border-radius:13px;background:#102c49;color:#eafaff;box-shadow:var(--shadow);opacity:0;pointer-events:none;transform:translateY(8px);transition:.2s}.toast.show{opacity:1;transform:translateY(0)}
+nav{position:fixed;z-index:40;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom,0));max-width:640px;margin:auto;display:flex;padding:9px 5px;border:1px solid #1d4565;border-radius:22px;background:var(--nav);box-shadow:0 12px 35px rgba(0,0,0,.48);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0;border:0;background:none;color:#7189a7;font-size:10px;font-weight:650}nav button .nav-icon{display:grid;place-items:center;width:42px;height:30px;border-radius:12px}nav button.active{color:#00d9f5}nav button.active .nav-icon{background:rgba(0,205,239,.15);box-shadow:inset 0 0 0 1px rgba(0,215,245,.17),0 0 16px rgba(0,215,245,.1)}nav svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#places-import-modal>div{background:#0e2038!important;color:var(--text)!important;border:1px solid #2a4b6c;box-shadow:0 18px 55px rgba(0,0,0,.55)!important}#places-import-modal .muted{color:var(--muted)}
+@media(min-width:700px){.home-hero{min-height:195px;padding:24px}.home-hero h1{font-size:31px}.country-card{min-height:155px}.country-row .country-card{padding-left:20px}.card{padding:16px}}
+@media(max-width:380px){.wrap{padding:0 14px}.topbar{padding:0 14px}.home-hero{padding:17px;min-height:166px}.home-hero h1{font-size:24px}.sticky-map{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}#tab-plan{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}.plan-date-row{align-items:flex-start;flex-direction:column}.plan-date-row input{width:100%;max-width:none}.places-plan-target{align-items:flex-start;flex-direction:column}}
 
-  /* ===== Единая дизайн-система приложения ===== */
-  :root {
-    --bg:#edf5ff; --card:#ffffff; --text:#20344f; --muted:#7d8fa7;
-    --line:#dfeafa; --accent:#347fd1; --track:#dceafb; --done:#31a875;
-    --input:#f7faff; --chip:#ffffff; --nav:rgba(255,255,255,.96);
-    --shadow:0 7px 24px rgba(49,91,145,.075);
-  }
-  :root[data-theme="dark"] {
-    --bg:#142235; --card:#1d3048; --text:#e9f2ff; --muted:#9aadc5;
-    --line:#304762; --accent:#65a8f4; --track:#304762; --done:#42bd8a;
-    --input:#182a40; --chip:#203650; --nav:rgba(25,43,64,.97);
-    --shadow:0 7px 24px rgba(0,0,0,.18);
-  }
-  html { background:var(--bg); }
-  body { background:var(--bg); color:var(--text); padding:76px 0 calc(100px + env(safe-area-inset-bottom,0)); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; letter-spacing:-.01em; }
-  .wrap { width:100%; max-width:620px; margin:0 auto; padding:0 18px; }
-  .topbar { height:64px; padding:0 max(18px,calc((100vw - 584px)/2)); background:var(--bg); border:0; z-index:20; }
-  .topbar .title { font-size:18px; font-weight:750; letter-spacing:-.35px; color:var(--text); }
-  .icon-btn { width:42px; height:42px; border:1px solid var(--line); border-radius:15px; background:var(--card); color:var(--text); box-shadow:var(--shadow); }
-  .icon-btn svg { width:19px; height:19px; }
-  h1 { font-size:25px; line-height:1.15; font-weight:760; letter-spacing:-.7px; margin:4px 0 16px; }
-  h2 { font-size:17px; font-weight:720; letter-spacing:-.25px; margin:22px 0 10px; }
-  .muted,.meta { color:var(--muted); }
-  .head { background:linear-gradient(135deg,#dcecff,#f8fbff); color:#203b5e; border:1px solid #dceafb; border-radius:26px; padding:18px; gap:15px; margin:0 0 14px; box-shadow:var(--shadow); }
-  .head .name { color:#203b5e; }
-  .ring { background:conic-gradient(var(--accent) calc(var(--p,0) * 1%),var(--track) 0); }
-  .ring span { color:var(--text); font-weight:750; }
-  .card,.city,.planner-box,.plan-item,.stat,.fpanel,.geo-status,.plan-add-card,.plan-city-card,.plan-overview,.plan-stop { background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow); }
-  .card { border-radius:20px; padding:14px; gap:12px; margin-bottom:10px; }
-  .card.done { opacity:.68; }
-  .num { width:36px; height:36px; border-radius:13px; border:0; background:#e7f1ff; color:#3474bd; font-weight:750; font-size:13px; }
-  .num.mine { background:var(--accent); color:#fff; }
-  .card.done .num { background:var(--done); }
-  .name { font-size:15px; font-weight:720; line-height:1.35; color:var(--text); }
-  .meta { font-size:11px; line-height:1.4; margin-top:4px; }
-  .short { font-size:13px; line-height:1.45; color:var(--muted); margin-top:6px; }
-  .detail { border-color:var(--line); font-size:13px; line-height:1.55; }
-  .actions { gap:7px; margin-top:11px; }
-  .actions a,.actions button { font-size:11px; font-weight:650; padding:7px 10px; border-radius:10px; border:1px solid var(--line); background:var(--input); color:var(--text); }
-  .actions button.on { background:#e4f5ed; border-color:#c8ead9; color:#21875c; }
-  .actions button.want.on { background:#e7f1ff; border-color:#d0e3fc; color:#286fba; }
-  .city { width:100%; border-radius:22px; padding:15px; gap:14px; margin-bottom:10px; text-align:left; color:var(--text); cursor:pointer; }
-  .city:active,.btn:active,.icon-btn:active { transform:scale(.985); }
-  .city-title { font-size:16px; font-weight:750; letter-spacing:-.25px; }
-  .country-label { display:flex; align-items:center; gap:9px; font-size:13px; font-weight:750; color:var(--muted); margin:22px 2px 10px; }
-  .country-label:before { content:""; width:4px; height:15px; border-radius:4px; background:var(--accent); }
-  .city-tools { gap:9px; margin:0 0 16px; }
-  .btn { border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:13px; padding:11px 14px; font-size:13px; font-weight:650; box-shadow:0 3px 12px rgba(49,91,145,.04); }
-  .btn.primary { background:var(--accent); border-color:var(--accent); color:white; box-shadow:0 5px 13px rgba(52,127,209,.2); }
-  .btn.danger { color:#d14e58; }
-  .search,input.field,textarea,select.field { width:100%; border:1px solid var(--line); border-radius:14px; background:var(--card); color:var(--text); padding:12px 13px; font:14px inherit; box-shadow:0 2px 8px rgba(49,91,145,.035); }
-  input.search { margin:0 0 10px; }
-  textarea { min-height:115px; line-height:1.5; }
-  .filters-box { margin-bottom:10px; }
-  .fpanel { border-radius:17px; padding:8px 12px 10px; margin-bottom:10px; }
-  .flabel { font-size:10px; font-weight:750; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
-  .chips { gap:7px; padding:4px 0 7px; }
-  .chip { border:1px solid var(--line); background:var(--input); color:var(--muted); border-radius:12px; padding:8px 12px; font-size:11px; font-weight:650; }
-  .chip.sel { background:#e4f0ff; color:#286fba; border-color:#cfe2fa; }
-  .sticky-map { top:64px; margin:0 -18px 12px; padding:10px 18px 8px; background:var(--bg); border:0; }
-  #map { height:clamp(190px,32vh,270px); border-radius:22px; overflow:hidden; box-shadow:var(--shadow); border:1px solid var(--line); }
-  .sticky-map .tools { margin:9px 0 0; gap:7px; }
-  .sticky-map .tools .btn { padding:9px 10px; font-size:11px; margin:0; }
-  .geo-status { border-radius:14px; padding:11px 13px; font-size:12px; }
-  .back { color:var(--accent); font-weight:700; padding:5px 0 12px; }
-  .empty { background:var(--card); border:1px dashed var(--line); border-radius:18px; padding:26px 16px; color:var(--muted); line-height:1.5; }
-  .stat { border-radius:18px; }
-  .stat b { color:var(--accent); font-weight:760; }
-  nav { left:12px; right:12px; bottom:max(10px,env(safe-area-inset-bottom,0)); max-width:596px; margin:0 auto; border:1px solid var(--line); border-radius:22px; background:var(--nav); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:0 8px 30px rgba(36,73,118,.13); padding:8px 5px; }
-  nav button { color:var(--muted); font-size:10px; font-weight:600; gap:4px; padding:2px 0; }
-  nav button.active { color:var(--accent); font-weight:800; }
-  nav svg { width:21px; height:21px; }
-  .planner-box,.plan-item { border-radius:18px; padding:14px; }
-  #tab-plan { margin:-12px -18px 0; padding:18px 18px 30px; min-height:calc(100vh - 140px); background:var(--bg); color:var(--text); }
-  #tab-plan .muted { color:var(--muted); }
-  .plan-hero h1 { color:var(--text); font-size:27px; }
-  .plan-city-card,.plan-overview,.plan-stop,.plan-add-card { background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow); }
-  .plan-city-card { border-radius:20px; }
-  #plan-city { background:var(--card); color:var(--text); }
-  .plan-date-row h2,.plan-section-title h2 { color:var(--text); }
-  #plan-date { background:var(--input); color:var(--text); border-color:var(--line); }
-  .plan-overview { border-radius:20px; }
-  .plan-overview strong { color:var(--accent); }
-  .plan-overview span { color:var(--muted); }
-  .plan-index { background:#e3efff; color:#347fd1; border-color:var(--bg); }
-  .plan-stop-top strong { color:var(--text); }
-  .plan-stop-top input[type=time],.plan-stop .duration-row input,.plan-stop .note-input,.plan-actions button,.plan-add-card select { background:var(--input); color:var(--text); border-color:var(--line); }
-  .plan-actions button[data-plan-action="done"] { background:#e4f5ed; color:#21875c; }
-  .plan-add-card .btn.primary { background:var(--accent); }
-  .plan-empty { background:var(--card); color:var(--muted); border:1px dashed var(--line); }
-  nav button[data-tab="plan"].active { color:var(--accent); }
-  #tab-profile h1,#tab-mine h1 { margin-top:4px; }
-  #tab-profile h2 { margin-top:24px; }
-  #tab-profile p { line-height:1.55; }
-  #tab-add .row { display:flex; gap:8px; }
-  #tab-add .row > * { flex:1; min-width:0; }
-  #tab-add .muted { line-height:1.5; }
-  @media (max-width:380px) { .wrap { padding:0 14px; } #tab-plan { margin-left:-14px; margin-right:-14px; padding-left:14px; padding-right:14px; } .plan-date-row { align-items:flex-start; flex-direction:column; } .plan-date-row input { width:100% !important; } .sticky-map { margin-left:-14px; margin-right:-14px; padding-left:14px; padding-right:14px; } }
+/* =========================================================
+   DESIGN 05 — BOLD COLOR
+   Bright cobalt / orange / yellow, expressive editorial UI
+   ========================================================= */
+:root {
+  color-scheme: light;
+  --bg:#f4f6fb;
+  --panel:#ffffff;
+  --panel2:#edf1fa;
+  --text:#17213d;
+  --muted:#75809a;
+  --line:#e1e6f0;
+  --cyan:#2457f5;
+  --blue:#2457f5;
+  --violet:#2457f5;
+  --green:#19a879;
+  --done:#19a879;
+  --danger:#ed5360;
+  --shadow:0 9px 24px rgba(31,52,103,.09);
+  --nav:#244ff0;
+}
+html,body { background:var(--bg); color:var(--text); color-scheme:light; }
+body {
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(255,190,45,.18),transparent 27%),
+    radial-gradient(ellipse at -8% 30%,rgba(36,87,245,.10),transparent 32%),
+    #f4f6fb;
+  letter-spacing:-.02em;
+}
+.topbar {
+  height:68px; background:#2457f5; color:#fff; border:0;
+  box-shadow:0 5px 18px rgba(36,87,245,.2);
+}
+.topbar:before {
+  background:#ffd43b; color:#19327f; border-radius:11px;
+  box-shadow:none; transform:rotate(-12deg);
+}
+.topbar .title { color:#fff; font-weight:850; letter-spacing:-.6px; }
+.icon-btn {
+  background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.25);
+  border-radius:13px; box-shadow:none;
+}
+h1 { color:#17213d; font-weight:900; letter-spacing:-1px; }
+h2 { color:#17213d; font-weight:850; }
+.muted,.meta,.short { color:#75809a; }
+.home-hero {
+  min-height:190px; padding:22px; border:0; border-radius:25px;
+  background:
+    radial-gradient(circle at 88% 18%,rgba(255,212,59,.98) 0 7%,transparent 7.3%),
+    radial-gradient(circle at 93% 70%,rgba(255,121,54,.9) 0 10%,transparent 10.3%),
+    linear-gradient(125deg,#1746dc 0%,#285ff7 58%,#4678ff 100%);
+  box-shadow:0 14px 28px rgba(36,87,245,.22);
+}
+.home-hero:before {
+  opacity:.45;
+  background-image:
+    linear-gradient(135deg,transparent 0 48%,rgba(255,255,255,.18) 48.2% 49%,transparent 49.2%),
+    radial-gradient(circle,rgba(255,255,255,.7) 0 1.5px,transparent 2px);
+  background-size:100% 100%,24px 24px;
+}
+.home-hero:after {
+  right:-18px; top:-18px; width:240px; height:220px; opacity:.2;
+  filter:none;
+}
+.hero-kicker { color:#ffe16a; letter-spacing:.2em; }
+.home-hero h1 { color:#fff; font-weight:950; }
+.home-hero p { color:#dce6ff; }
+.home-progress {
+  border:1px solid rgba(255,255,255,.28); background:rgba(12,39,133,.48);
+  border-radius:16px; box-shadow:inset 0 1px rgba(255,255,255,.12);
+}
+.home-progress .ring {
+  background:conic-gradient(#ffd43b calc(var(--p,0)*1%),rgba(255,255,255,.24) 0);
+  box-shadow:none;
+}
+.home-progress .ring span { background:#1945d4; color:#fff; }
+.home-progress strong { color:#fff; }
+.home-progress small { color:#d9e3ff; }
+.home-section-title h2 { color:#17213d; }
+.home-section-title span { color:#f07832; font-weight:800; }
+.country-card {
+  min-height:136px; border:0; border-radius:19px; color:#fff;
+  background:linear-gradient(112deg,#ff7838 0%,#f95c3d 46%,#e94d56 100%);
+  box-shadow:0 9px 22px rgba(235,91,63,.17);
+}
+.country-row:nth-child(3n+2) .country-card {
+  background:linear-gradient(112deg,#2457f5,#3976ff);
+  box-shadow:0 9px 22px rgba(36,87,245,.18);
+}
+.country-row:nth-child(3n) .country-card {
+  background:linear-gradient(112deg,#f7bf25,#ff9d32);
+  color:#34250a;
+  box-shadow:0 9px 22px rgba(244,174,42,.18);
+}
+.country-card:before {
+  background:
+    radial-gradient(circle at 83% 18%,rgba(255,255,255,.28) 0 34px,transparent 35px),
+    radial-gradient(circle at 95% 88%,rgba(255,255,255,.16) 0 65px,transparent 66px);
+  opacity:1;
+}
+.country-card strong { color:inherit; font-size:19px; font-weight:900; }
+.country-card small { color:rgba(255,255,255,.83); }
+.country-row:nth-child(3n) .country-card small { color:rgba(52,37,10,.72); }
+.country-flag {
+  background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.28);
+  box-shadow:none;
+}
+.country-card .chevron { color:inherit; opacity:.85; }
+.delete-mini {
+  background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.35);
+  color:#fff; border-radius:10px;
+}
+.city {
+  background:#fff; color:#17213d; border:1px solid #e4e9f2;
+  border-radius:17px; box-shadow:var(--shadow);
+}
+.city-title,.name { color:#17213d; font-weight:850; }
+.ring {
+  background:conic-gradient(#2457f5 calc(var(--p,0)*1%),#e9edf6 0);
+  box-shadow:none;
+}
+.ring span { background:#fff; color:#2457f5; }
+.head {
+  background:linear-gradient(115deg,#2457f5,#4779ff); border:0;
+  border-radius:18px; box-shadow:0 9px 22px rgba(36,87,245,.18);
+}
+.head .name { color:#fff; }
+.head .muted { color:#e0e8ff; }
+.sticky-map {
+  background:rgba(244,246,251,.94); border-bottom:1px solid #e1e6f0;
+}
+#map { border:1px solid #dfe5f0; box-shadow:var(--shadow); }
+.search,input.search,input.field,textarea,select.field {
+  background:#fff; color:#17213d; border:1.5px solid #dfe5ef;
+  border-radius:12px; box-shadow:0 2px 6px rgba(31,52,103,.03);
+  color-scheme:light;
+}
+.search::placeholder,input::placeholder,textarea::placeholder { color:#9aa3b6; }
+.search:focus,input.field:focus,textarea:focus,select.field:focus {
+  border-color:#2457f5; box-shadow:0 0 0 3px rgba(36,87,245,.12);
+}
+.card,.planner-box,.plan-item,.stat,.fpanel,.plan-add-card,.plan-city-card,.plan-overview,.plan-stop,.places-plan-target {
+  background:#fff; border:1px solid #e5e9f1; box-shadow:var(--shadow);
+}
+.card { border-radius:16px; }
+.num {
+  background:#2457f5; color:#fff; border:0; border-radius:11px;
+  box-shadow:0 4px 10px rgba(36,87,245,.2);
+}
+.num.mine { background:#ff7838; border-color:#ff7838; color:#fff; }
+.card.done .num { background:#19a879; color:#fff; }
+.name { color:#17213d; }
+.meta { color:#8a93a8; }
+.short,.detail { color:#59657d; }
+.detail { border-color:#e8ebf2; }
+.actions a,.actions button,.plan-actions button {
+  background:#f0f3fb; color:#42506d; border:1px solid #e0e6f1;
+  border-radius:9px; font-weight:800;
+}
+.actions button.on,.plan-actions button[data-plan-action="done"] {
+  background:#e2f7ef; color:#12845e; border-color:#bdebd9;
+}
+.actions button.want.on { background:#fff2cf; color:#a66a00; border-color:#ffe09a; }
+.actions button.add-to-plan,.actions button.add-to-plan.in-plan {
+  background:#ff7838; color:#fff; border-color:#ff7838;
+  box-shadow:0 4px 10px rgba(255,120,56,.18);
+}
+.chip {
+  background:#fff; border:1px solid #e1e6f0; color:#69758e; border-radius:10px;
+}
+.chip.sel { background:#2457f5; color:#fff; border-color:#2457f5; }
+.fpanel { border-radius:15px; }
+.flabel { color:#7a849a; }
+.btn {
+  background:#fff; color:#33415f; border:1px solid #dfe5f0;
+  border-radius:11px; font-weight:800;
+}
+.btn.primary,.round-add,.plan-add-card .btn.primary {
+  background:#ff7838; border:1px solid #ff7838; color:#fff;
+  box-shadow:0 5px 13px rgba(255,120,56,.2);
+}
+.btn.danger { color:#e34c5b; border-color:#f3cbd0; }
+.empty,.plan-empty { background:#fff; border:1px dashed #d9e0ed; color:#7d879c; }
+.stat b,.plan-overview strong { color:#2457f5; }
+.bar { background:#e8edf7; }
+.bar>div { background:linear-gradient(90deg,#2457f5,#ff7838); }
+.country-label { color:#6f7a91; }
+.country-label:before { background:#ff7838; }
+.geo-status { background:#fff7e2; color:#77520b; border:1px solid #ffe2a0; }
+.geo-status a,.back { color:#2457f5; }
+.delete-mini svg { stroke:currentColor; }
+.marker { background:#2457f5; color:#fff; border-color:#fff; box-shadow:0 2px 8px rgba(36,87,245,.3); }
+.marker.done { background:#19a879; color:#fff; }
+.marker.mine { background:#ff7838; color:#fff; }
+.leaflet-container { background:#e9edf5; }
+.leaflet-tile-pane { filter:none; }
+.leaflet-control-attribution { background:rgba(255,255,255,.9)!important; color:#68748b!important; }
+.leaflet-control-attribution a { color:#2457f5!important; }
+.leaflet-bar a { background:#fff!important; color:#2457f5!important; border-color:#e0e5ef!important; }
+#tab-plan {
+  background:
+    radial-gradient(ellipse at 100% 0,rgba(255,212,59,.15),transparent 30%),
+    #f4f6fb;
+  color:#17213d;
+}
+.plan-hero h1,.plan-date-row h2,.plan-section-title h2,.plan-stop-top strong { color:#17213d; }
+.plan-city-card,.plan-overview,.plan-stop,.plan-add-card {
+  background:#fff; border:1px solid #e3e8f1; border-radius:17px;
+}
+.plan-city-card label { color:#7c879e; }
+.plan-city-card select,#plan-city,#plan-date,.plan-stop-top input[type=time],.plan-stop .duration-row input,.plan-stop .note-input,.plan-add-card select {
+  background:#f8f9fc; color:#17213d; border:1px solid #dfe5f0; color-scheme:light;
+}
+.plan-overview strong { color:#2457f5; }
+.plan-overview span { color:#7b859b; }
+.plan-index { background:#fff0d9; color:#e36c2e; border:1px solid #ffd4ad; }
+.plan-stop { box-shadow:var(--shadow); }
+.plan-actions button { background:#f0f3fb; color:#4c5870; border-color:#e1e6f0; }
+.plan-add-card .btn.primary { background:#ff7838; border-color:#ff7838; }
+.places-plan-target label { color:#68748c; }
+.places-plan-target input { background:#f8f9fc; color:#17213d; border-color:#dfe5f0; }
+.toast { background:#172d72; color:#fff; border:1px solid #3157cb; }
+nav {
+  left:10px; right:10px; bottom:max(10px,env(safe-area-inset-bottom,0));
+  padding:8px 6px; border:0; border-radius:20px;
+  background:#2457f5; box-shadow:0 10px 26px rgba(36,87,245,.28);
+}
+nav button { color:rgba(255,255,255,.72); font-weight:750; }
+nav button .nav-icon { width:43px; height:31px; border-radius:10px; }
+nav button.active { color:#17213d; }
+nav button.active .nav-icon {
+  background:#ffd43b; color:#17213d; box-shadow:0 3px 9px rgba(10,30,90,.16);
+}
+nav svg { stroke-width:2.1; }
+#places-import-modal>div {
+  background:#fff!important; color:#17213d!important;
+  border:1px solid #e1e6f0; box-shadow:0 18px 55px rgba(23,33,61,.2)!important;
+}
+#places-import-modal .muted { color:#75809a; }
+@media(min-width:700px) {
+  .home-hero { min-height:205px; }
+  .country-card { min-height:150px; }
+}
+@media(max-width:380px) {
+  .home-hero { min-height:174px; }
+}
 
+/* =========================================================
+   v5.1 — выровненные карточки, корзины, диалоги, свой выпадающий список, ночная тема
+   ========================================================= */
+:root{--card:#fff;--accent:#ff7838}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.danger-solid{background:#e34c5b;border-color:#e34c5b;color:#fff;box-shadow:0 5px 13px rgba(227,76,91,.25)}
+/* карточки стран */
+.country-card{align-items:center;justify-content:flex-start;gap:12px;min-height:112px}
+.country-row .country-card{padding:16px 96px 16px 16px}
+.country-card-main{display:flex;align-items:center;gap:14px;flex:1;min-width:0;width:100%}
+.country-flag{flex:none;width:52px;height:52px;border-radius:16px;font-size:28px;line-height:1}
+.country-info{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.country-card strong,.country-card small{margin:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.country-card strong{line-height:1.2}.country-card small{line-height:1.3;font-size:12px}
+.country-row .chevron{position:absolute;right:64px;top:50%;transform:translateY(-52%);line-height:1;font-size:28px}
+.country-row .delete-mini{top:50%;bottom:auto;right:14px;transform:translateY(-50%);width:40px;height:40px;padding:0;justify-content:center;align-items:center;border-radius:12px}
+.country-row .delete-mini svg{width:19px;height:19px}
+.country-row:nth-child(3n) .delete-mini{color:#34250a;background:rgba(255,255,255,.4);border-color:rgba(52,37,10,.22)}
+@media(min-width:700px){.country-card{min-height:120px}.country-row .country-card{padding-left:20px}}
+/* корзины и города */
+.trash-btn{display:inline-grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border-radius:12px;border:1px solid #f3cbd0;background:#fff1f2;color:#e34c5b;transition:background .15s,transform .1s}
+.trash-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.trash-btn:hover{background:#ffe3e6}.trash-btn:active{transform:scale(.93)}
+.trash-btn:focus-visible,.city-select-btn:focus-visible,.cs-option:focus-visible{outline:2px solid #2457f5;outline-offset:2px}
+.country-detail-head>div:first-child{min-width:0}.country-detail-head h1{overflow-wrap:anywhere}
+.city-card{position:relative}
+.city-card .city{padding-right:70px}
+.city-card .city-trash{position:absolute;right:14px;top:50%;transform:translateY(-50%)}
+.city-card .city-trash:active{transform:translateY(-50%) scale(.93)}
+.city-info{flex:1;min-width:0;text-align:left}
+.city-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* диалоги */
+html.ui-lock{overflow:hidden}
+.ui-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(14,22,48,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.ui-dialog-card{width:100%;max-width:420px;max-height:88vh;overflow:auto;padding:20px;border-radius:22px;background:#fff;color:#17213d;border:1px solid #e1e6f0;box-shadow:0 22px 60px rgba(23,33,61,.3);animation:uiPop .16s ease-out}
+@keyframes uiPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.ui-dialog-icon{display:grid;place-items:center;width:44px;height:44px;margin-bottom:12px;border-radius:14px;background:#e8eeff;color:#2457f5}
+.ui-dialog-icon.danger{background:#fff1f2;color:#e34c5b}
+.ui-dialog-icon svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ui-dialog-card h3{margin:0 0 6px;font-size:18px;font-weight:850;letter-spacing:-.4px;overflow-wrap:anywhere}
+.ui-dialog-card p{margin:0 0 10px;font-size:13px;line-height:1.5;color:#59657d}
+.ui-dialog-card ul{margin:0 0 12px;padding:10px 12px 10px 28px;border-radius:12px;background:#fff7e2;color:#77520b;font-size:12px;line-height:1.55}
+.ui-dialog-card label{display:block;margin:8px 0 5px;font-size:11px;font-weight:800;color:#7a849a}
+.ui-dialog-card input.field{margin:0}
+.ui-dialog-error{min-height:0;color:#e34c5b!important;font-weight:700}
+.ui-dialog-error:empty{display:none}
+.ui-dialog-actions{display:flex;gap:8px;margin-top:14px}
+.ui-dialog-actions .btn{flex:1;margin:0;padding:12px}
+/* свой выпадающий список города */
+.plan-city-card{position:relative;z-index:12}
+.city-select{position:relative}
+.city-select-btn{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:14px;border:1.5px solid #dfe5f0;background:#f8f9fc;color:#17213d;text-align:left;transition:border-color .15s,box-shadow .15s}
+.city-select-btn:disabled{opacity:.55;cursor:not-allowed}
+.city-select.open .city-select-btn,.city-select-btn:hover:not(:disabled){border-color:#2457f5}
+.city-select.open .city-select-btn{box-shadow:0 0 0 3px rgba(36,87,245,.12)}
+.cs-flag{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;background:#e8eeff;font-size:21px;line-height:1}
+.cs-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cs-text strong{font-size:15px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-text small{font-size:11px;color:#75809a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-chev{flex:none;width:20px;height:20px;stroke:#2457f5;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.city-select.open .cs-chev{transform:rotate(180deg)}
+.city-select-menu{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 8px);max-height:min(300px,52vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px;border-radius:16px;background:#fff;border:1px solid #dfe5f0;box-shadow:0 16px 40px rgba(23,33,61,.2);animation:uiPop .14s ease-out}
+.cs-group{display:flex;align-items:center;gap:6px;padding:9px 10px 4px;font-size:10px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;color:#7a849a}
+.cs-option{display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px;margin:0 0 2px;border:0;border-radius:11px;background:transparent;color:#17213d;text-align:left;font-size:14px;font-weight:700}
+.cs-option:hover,.cs-option:focus{background:#f0f3fb}
+.cs-option.sel{background:#e8eeff;color:#1a44d8;font-weight:850}
+.cs-opt-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-count{flex:none;font-size:10px;font-weight:700;color:#8a93a8}
+.cs-check{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:transparent}
+.cs-option.sel .cs-check{background:#2457f5}
+.cs-check svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.cs-option.sel .cs-check svg{opacity:1}
 
-  /* Обновлённые элементы каталога и навигации */
-  .section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:4px 0 14px; }
-  .section-heading h1 { margin:0 0 4px; font-size:25px; font-weight:750; letter-spacing:-.55px; }
-  .section-heading p { margin:0; }
-  .places-plan-target { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; margin:0 0 10px; border-radius:15px; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow); }
-  .places-plan-target label { color:var(--muted); font-size:12px; font-weight:600; }
-  .places-plan-target input { width:auto; max-width:145px; margin:0; padding:7px 8px; border:1px solid var(--line); border-radius:10px; background:var(--input); color:var(--text); font:12px inherit; }
-  .round-add { width:42px; height:42px; flex:0 0 42px; border:0; border-radius:15px; background:var(--accent); color:#fff; display:grid; place-items:center; box-shadow:0 5px 14px rgba(52,127,209,.2); cursor:pointer; }
-  .round-add svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
-  nav { padding:7px 5px calc(7px + env(safe-area-inset-bottom,0)); }
-  nav button { gap:3px; font-size:10px; font-weight:600; }
-  nav .nav-icon { width:38px; height:30px; border-radius:12px; display:grid; place-items:center; transition:background .18s ease, transform .18s ease; }
-  nav svg { width:21px; height:21px; stroke:currentColor; fill:none; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
-  nav button.active .nav-icon { background:color-mix(in srgb, var(--accent) 15%, transparent); transform:translateY(-1px); }
-  nav button.active { color:var(--accent); }
-  .actions button.add-to-plan { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:650; }
-  .actions button.add-to-plan.in-plan { background:var(--done); border-color:var(--done); color:#fff; }
-  .actions button.add-to-plan:disabled { opacity:1; cursor:default; }
-  .toast { position:fixed; z-index:30; left:50%; bottom:88px; transform:translate(-50%,12px); opacity:0; pointer-events:none; padding:11px 16px; border-radius:14px; background:#20344f; color:#fff; font-size:13px; font-weight:600; box-shadow:0 8px 24px rgba(20,40,70,.2); transition:opacity .2s ease, transform .2s ease; max-width:calc(100% - 32px); text-align:center; }
-  .toast.show { opacity:1; transform:translate(-50%,0); }
-  @media (max-width:380px) { nav .nav-icon { width:34px; } }
-
-
-  .country-row { display:flex; align-items:stretch; gap:8px; margin:0 0 10px; }
-  .country-row .country-card { margin:0; flex:1; }
-  .delete-mini { flex:0 0 auto; min-width:76px; padding:0 11px; display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid color-mix(in srgb,#d14e58 25%,var(--line)); border-radius:15px; background:color-mix(in srgb,#d14e58 7%,var(--card)); color:#c44752; font-size:12px; font-weight:650; cursor:pointer; }
-  .delete-mini svg { display:block; width:19px; height:19px; min-width:19px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:0 0 auto; }
-  .country-detail-head .delete-mini { min-height:40px; }
-  @media (max-width:380px) { .delete-mini { min-width:42px; min-height:42px; padding:0 10px; } .delete-mini .delete-label { display:none; } }
-  .city-row { display:flex; gap:8px; align-items:stretch; margin-bottom:9px; }
-  .city-row .city { margin:0; flex:1; }
-  .city-row .delete-mini { flex-basis:42px; }
-  .country-card { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:17px; margin:0 0 10px; border:1px solid var(--line); border-radius:20px; background:var(--card); color:var(--text); text-align:left; box-shadow:var(--shadow); cursor:pointer; font:inherit; }
-  .country-card-main { display:flex; align-items:center; gap:13px; min-width:0; }
-  .country-flag { width:44px; height:44px; display:grid; place-items:center; flex:0 0 44px; border-radius:15px; background:color-mix(in srgb,var(--accent) 13%,transparent); color:var(--accent); }
-  .country-flag svg { width:23px; height:23px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-  .country-emoji { font-size:25px; line-height:1; }
-  .country-card strong { display:block; font-size:15px; font-weight:750; }
-  .country-card small { display:block; margin-top:4px; color:var(--muted); font-size:12px; }
-  .country-card .chevron { color:var(--muted); font-size:23px; }
-  .country-detail-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:4px 0 14px; }
-  .country-detail-head h1 { margin:0 0 4px; }
-  .country-detail-head p { margin:0; }
-  .import-city-btn { white-space:nowrap; padding:9px 11px; font-size:12px; }
-  .country-add-city { width:100%; margin:0 0 14px; }
+/* ================= НОЧНАЯ ТЕМА (Bold Color) ================= */
+html[data-theme="dark"]{color-scheme:dark;--bg:#0b1020;--panel:#141b33;--panel2:#1a2342;--text:#edf1ff;--muted:#9ba7cc;--line:#27315a;--cyan:#6a92ff;--blue:#6a92ff;--violet:#8e7bff;--green:#2fd1a0;--done:#2fd1a0;--danger:#ff7a88;--accent:#ff8a4c;--card:#141b33;--shadow:0 10px 26px rgba(0,0,0,.4);--nav:#1b38b8}
+html[data-theme="dark"],html[data-theme="dark"] body{background:#0b1020;color:#edf1ff;color-scheme:dark}
+html[data-theme="dark"] body{background:radial-gradient(ellipse at 92% 0%,rgba(255,190,45,.08),transparent 27%),radial-gradient(ellipse at -8% 30%,rgba(70,110,255,.16),transparent 34%),#0b1020}
+html[data-theme="dark"] .topbar{background:#1b38b8;box-shadow:0 5px 18px rgba(0,0,0,.4)}
+html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] .plan-hero h1,html[data-theme="dark"] .plan-date-row h2,html[data-theme="dark"] .plan-section-title h2,html[data-theme="dark"] .plan-stop-top strong,html[data-theme="dark"] .home-section-title h2{color:#edf1ff}
+html[data-theme="dark"] .home-hero h1{color:#fff}
+html[data-theme="dark"] .muted,html[data-theme="dark"] .meta{color:#9ba7cc}
+html[data-theme="dark"] .meta{color:#8f9bc4}
+html[data-theme="dark"] .short,html[data-theme="dark"] .detail{color:#b8c3e6}
+html[data-theme="dark"] .detail{border-color:#27315a}
+html[data-theme="dark"] .home-hero{background:radial-gradient(circle at 88% 18%,rgba(255,212,59,.95) 0 7%,transparent 7.3%),radial-gradient(circle at 93% 70%,rgba(255,121,54,.85) 0 10%,transparent 10.3%),linear-gradient(125deg,#10299b 0%,#1a3fd0 58%,#2c53e4 100%);box-shadow:0 14px 28px rgba(0,0,0,.4)}
+html[data-theme="dark"] .home-progress{background:rgba(5,14,60,.55)}
+html[data-theme="dark"] .home-progress .ring span{background:#112a9e;color:#fff}
+html[data-theme="dark"] .home-section-title span{color:#ff9a5c}
+html[data-theme="dark"] .country-card{background:linear-gradient(112deg,#e0602b 0%,#c94a3a 46%,#b83e52 100%);box-shadow:0 9px 22px rgba(0,0,0,.35)}
+html[data-theme="dark"] .country-row:nth-child(3n+2) .country-card{background:linear-gradient(112deg,#2145d0,#3463e6)}
+html[data-theme="dark"] .country-row:nth-child(3n) .country-card{background:linear-gradient(112deg,#eab522,#e48f2c);color:#2a1c05}
+html[data-theme="dark"] .city,html[data-theme="dark"] .card,html[data-theme="dark"] .planner-box,html[data-theme="dark"] .plan-item,html[data-theme="dark"] .stat,html[data-theme="dark"] .fpanel,html[data-theme="dark"] .plan-add-card,html[data-theme="dark"] .plan-city-card,html[data-theme="dark"] .plan-overview,html[data-theme="dark"] .plan-stop,html[data-theme="dark"] .places-plan-target{background:#141b33;color:#edf1ff;border-color:#27315a;box-shadow:var(--shadow)}
+html[data-theme="dark"] .city-title,html[data-theme="dark"] .name{color:#edf1ff}
+html[data-theme="dark"] .ring{background:conic-gradient(#6a92ff calc(var(--p,0)*1%),#27315a 0)}
+html[data-theme="dark"] .ring span{background:#141b33;color:#9db8ff}
+html[data-theme="dark"] .head{background:linear-gradient(115deg,#1a38b8,#2a4fdc);box-shadow:0 9px 22px rgba(0,0,0,.35)}
+html[data-theme="dark"] .sticky-map{background:rgba(11,16,32,.94);border-bottom-color:#27315a}
+html[data-theme="dark"] #map{border-color:#27315a;background:#0e1630}
+html[data-theme="dark"] :is(.search,input.field,textarea,select.field,select,#plan-date,.plan-stop-top input[type=time],.plan-stop .duration-row input,.plan-stop .note-input,.plan-add-card select,.places-plan-target input){background:#0f1630;color:#edf1ff;border-color:#2b376a;color-scheme:dark;box-shadow:none}
+html[data-theme="dark"] :is(.search,input.field,textarea,select.field):focus{border-color:#6a92ff;box-shadow:0 0 0 3px rgba(106,146,255,.2)}
+html[data-theme="dark"] ::placeholder{color:#6f7ca6}
+html[data-theme="dark"] select option{background:#0f1630;color:#edf1ff}
+html[data-theme="dark"] .num{background:#3b66f2;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+html[data-theme="dark"] .num.mine{background:#ff7838}
+html[data-theme="dark"] .card.done .num{background:#19a879}
+html[data-theme="dark"] .actions a,html[data-theme="dark"] .actions button,html[data-theme="dark"] .plan-actions button{background:#1d2850;color:#c6d0f2;border-color:#2e3b6d}
+html[data-theme="dark"] .actions button.on,html[data-theme="dark"] .plan-actions button[data-plan-action="done"]{background:rgba(47,209,160,.16);color:#5fe3bb;border-color:rgba(47,209,160,.38)}
+html[data-theme="dark"] .actions button.want.on{background:rgba(255,212,59,.14);color:#ffd86b;border-color:rgba(255,212,59,.38)}
+html[data-theme="dark"] .actions button.add-to-plan,html[data-theme="dark"] .actions button.add-to-plan.in-plan{background:#ff7838;color:#fff;border-color:#ff7838}
+html[data-theme="dark"] .actions button.add-to-plan.in-plan{background:#8a4a2c;border-color:#8a4a2c;color:#ffe4d4}
+html[data-theme="dark"] .chip{background:#161f3f;border-color:#2b376a;color:#b0bbdf}
+html[data-theme="dark"] .chip.sel{background:#3b66f2;border-color:#3b66f2;color:#fff}
+html[data-theme="dark"] .flabel,html[data-theme="dark"] .plan-city-card label,html[data-theme="dark"] .plan-overview span,html[data-theme="dark"] .places-plan-target label,html[data-theme="dark"] .plan-section-title span,html[data-theme="dark"] .country-label{color:#8f9bc4}
+html[data-theme="dark"] .btn{background:#19234a;color:#e1e8ff;border-color:#2e3b6d}
+html[data-theme="dark"] .btn.primary,html[data-theme="dark"] .round-add,html[data-theme="dark"] .plan-add-card .btn.primary{background:#ff7838;border-color:#ff7838;color:#fff}
+html[data-theme="dark"] .btn.danger{color:#ff8d98;border-color:#6a3050;background:#19234a}
+html[data-theme="dark"] .btn.danger-solid{background:#e0485a;border-color:#e0485a;color:#fff}
+html[data-theme="dark"] .empty,html[data-theme="dark"] .plan-empty{background:rgba(20,27,51,.75);border-color:#34427a;color:#9ba7cc}
+html[data-theme="dark"] .stat b,html[data-theme="dark"] .plan-overview strong{color:#86a5ff}
+html[data-theme="dark"] .bar{background:#222c55}
+html[data-theme="dark"] .bar>div{background:linear-gradient(90deg,#3b66f2,#ff8a4c)}
+html[data-theme="dark"] .geo-status{background:rgba(255,212,59,.1);color:#ffe08a;border-color:rgba(255,212,59,.3)}
+html[data-theme="dark"] .geo-status a,html[data-theme="dark"] .back{color:#8fb0ff}
+html[data-theme="dark"] .geo-status .x{color:#c9b36a}
+html[data-theme="dark"] .marker{background:#3b66f2;border-color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+html[data-theme="dark"] .marker.done{background:#19a879}
+html[data-theme="dark"] .marker.mine{background:#ff7838}
+html[data-theme="dark"] .leaflet-container{background:#0e1630}
+html[data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.9) saturate(.75)}
+html[data-theme="dark"] .leaflet-control-attribution{background:rgba(11,16,32,.9)!important;color:#8d9ac4!important}
+html[data-theme="dark"] .leaflet-control-attribution a{color:#8fb0ff!important}
+html[data-theme="dark"] .leaflet-bar a{background:#19234a!important;color:#e1e8ff!important;border-color:#2e3b6d!important}
+html[data-theme="dark"] #tab-plan{background:radial-gradient(ellipse at 100% 0,rgba(255,212,59,.07),transparent 30%);color:#edf1ff}
+html[data-theme="dark"] .plan-index{background:rgba(255,138,76,.16);color:#ffa066;border-color:rgba(255,138,76,.38)}
+html[data-theme="dark"] .toast{background:#222f66;color:#fff;border-color:#4259b8}
+html[data-theme="dark"] nav{background:#1b38b8;box-shadow:0 10px 26px rgba(0,0,0,.55)}
+html[data-theme="dark"] nav button.active{color:#ffd43b}
+html[data-theme="dark"] #places-import-modal>div{background:#141b33!important;color:#edf1ff!important;border:1px solid #27315a;box-shadow:0 18px 55px rgba(0,0,0,.6)!important}
+html[data-theme="dark"] #places-import-modal .muted{color:#9ba7cc}
+html[data-theme="dark"] .trash-btn{border-color:rgba(255,122,136,.38);background:rgba(255,122,136,.12);color:#ff8d98}
+html[data-theme="dark"] .trash-btn:hover{background:rgba(255,122,136,.22)}
+html[data-theme="dark"] .trash-btn:focus-visible,html[data-theme="dark"] .city-select-btn:focus-visible,html[data-theme="dark"] .cs-option:focus-visible{outline-color:#8fb0ff}
+html[data-theme="dark"] .ui-overlay{background:rgba(2,5,16,.7)}
+html[data-theme="dark"] .ui-dialog-card{background:#141b33;color:#edf1ff;border-color:#27315a;box-shadow:0 22px 60px rgba(0,0,0,.6)}
+html[data-theme="dark"] .ui-dialog-card p{color:#aab5da}
+html[data-theme="dark"] .ui-dialog-card ul{background:rgba(255,212,59,.1);color:#ffe08a}
+html[data-theme="dark"] .ui-dialog-card label{color:#8f9bc4}
+html[data-theme="dark"] .ui-dialog-icon{background:rgba(106,146,255,.16);color:#8fb0ff}
+html[data-theme="dark"] .ui-dialog-icon.danger{background:rgba(255,122,136,.15);color:#ff8d98}
+html[data-theme="dark"] .ui-dialog-error{color:#ff8d98!important}
+html[data-theme="dark"] .city-select-btn{background:#0f1630;color:#edf1ff;border-color:#2b376a}
+html[data-theme="dark"] .city-select.open .city-select-btn,html[data-theme="dark"] .city-select-btn:hover:not(:disabled){border-color:#6a92ff}
+html[data-theme="dark"] .city-select.open .city-select-btn{box-shadow:0 0 0 3px rgba(106,146,255,.2)}
+html[data-theme="dark"] .cs-flag{background:rgba(106,146,255,.16)}
+html[data-theme="dark"] .cs-text small,html[data-theme="dark"] .cs-count,html[data-theme="dark"] .cs-group{color:#8f9bc4}
+html[data-theme="dark"] .cs-chev{stroke:#8fb0ff}
+html[data-theme="dark"] .city-select-menu{background:#141b33;border-color:#2b376a;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+html[data-theme="dark"] .cs-option{color:#edf1ff}
+html[data-theme="dark"] .cs-option:hover,html[data-theme="dark"] .cs-option:focus{background:#1d2850}
+html[data-theme="dark"] .cs-option.sel{background:rgba(106,146,255,.2);color:#b4c9ff}
+html[data-theme="dark"] .cs-option.sel .cs-check{background:#3b66f2}
 
 </style>
 </head>
@@ -298,6 +452,16 @@
 <div class="wrap">
 
   <section id="tab-cities">
+    <div class="home-hero" id="home-hero">
+      <div class="hero-kicker">TRAVEL JOURNAL · 2026</div>
+      <h1>Открывайте мир.<br>Собирайте впечатления.</h1>
+      <p>Ваши города, места и маршруты — в одном приложении</p>
+      <div class="home-progress" id="home-progress">
+        <div class="ring" style="--p:0"><span id="home-progress-percent">0%</span></div>
+        <div><strong>План путешествий</strong><small id="home-progress-caption">0 из 0 мест посещено</small></div>
+      </div>
+    </div>
+    <div class="home-section-title" id="home-cities-heading"><h2>Мои города</h2><span id="home-cities-count">0 направлений</span></div>
     <div id="cities-list">
       <div class="city-tools"><button class="btn primary" id="add-country">+ Добавить страну</button></div>
       <div id="cities-content"></div>
@@ -335,7 +499,16 @@
 
   <section id="tab-plan" class="hidden">
     <div class="plan-hero"><h1>План на день</h1><p class="muted" style="margin:0">Соберите свой маршрут и ничего не упустите</p></div>
-    <div class="plan-city-card"><label for="plan-city">ГОРОД ПУТЕШЕСТВИЯ</label><select id="plan-city" class="field"></select></div>
+    <div class="plan-city-card"><label id="plan-city-label" for="plan-city-btn">ГОРОД ПУТЕШЕСТВИЯ</label>
+      <div class="city-select" id="plan-city-select">
+        <button type="button" class="city-select-btn" id="plan-city-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="plan-city-list" aria-labelledby="plan-city-label plan-city-name">
+          <span class="cs-flag" id="plan-city-flag" aria-hidden="true">🌍</span>
+          <span class="cs-text"><strong id="plan-city-name">—</strong><small id="plan-city-country"></small></span>
+          <svg class="cs-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="city-select-menu hidden" id="plan-city-list" role="listbox" aria-labelledby="plan-city-label"></div>
+      </div>
+    </div>
     <div class="plan-date-row"><h2 id="plan-day-title">Ваш маршрут</h2><input class="field" type="date" id="plan-date" aria-label="Дата плана"></div>
     <div class="plan-overview"><div><strong id="plan-count">0</strong><span>МЕСТА</span></div><div><strong id="plan-hours">0 ч</strong><span>В ПУТИ</span></div><div><strong id="plan-completed">0</strong><span>ПОСЕЩЕНО</span></div></div>
     <div class="plan-section-title"><h2>Маршрут дня</h2><span id="plan-summary">Добавьте первую точку</span></div>
@@ -399,6 +572,18 @@
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="import-validate" type="button">Проверить список</button><button class="btn" id="import-confirm" type="button" disabled>Добавить места</button></div>
     <p class="muted" id="import-error" role="status"></p>
   </div>
+</div>
+
+<div id="ui-dialog" class="ui-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ui-dialog-title">
+  <form class="ui-dialog-card" id="ui-dialog-form" novalidate>
+    <div class="ui-dialog-icon" id="ui-dialog-icon"></div>
+    <h3 id="ui-dialog-title"></h3>
+    <p id="ui-dialog-text"></p>
+    <ul id="ui-dialog-list" class="hidden"></ul>
+    <div id="ui-dialog-fields"></div>
+    <p class="ui-dialog-error" id="ui-dialog-error" role="alert"></p>
+    <div class="ui-dialog-actions"><button type="button" class="btn" id="ui-dialog-cancel">Отмена</button><button type="submit" class="btn primary" id="ui-dialog-ok">OK</button></div>
+  </form>
 </div>
 
 <nav aria-label="Основная навигация">
@@ -469,7 +654,7 @@
   const KEY = "bkk-app-v4";
   const OLD_KEY = "bkk-app-v3";
   const today = () => { const d=new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"); };
-  const DEFAULTS = { done: [], want: [], doneAt: {}, mine: [], theme: "light", open: [], mapHidden: false,
+  const DEFAULTS = { done: [], want: [], doneAt: {}, mine: [], theme: "dark", open: [], mapHidden: false,
     countries: [{ id:"thailand", name:"Таиланд", emoji:"🇹🇭" }],
     cities: [{ id:"bangkok", countryId:"thailand", name:"Бангкок", subtitle:"Старый город", center:{lat:13.7530,lng:100.4970} }],
     cityData: {}, plans: {}, selectedCityId:"bangkok" };
@@ -480,21 +665,28 @@
   let state;
   try { state = Object.assign({}, DEFAULTS, JSON.parse(store.get(KEY) || store.get(OLD_KEY) || "{}")); }
   catch (e) { state = Object.assign({}, DEFAULTS); }
+  if (!store.get("bkk-app-design-v5")) {
+    state.theme = "light";
+    store.set(KEY, JSON.stringify(state));
+    store.set("bkk-app-design-v5", "1");
+  }
   if (!Array.isArray(state.countries)) state.countries = DEFAULTS.countries.slice();
   if (!Array.isArray(state.cities)) state.cities = DEFAULTS.cities.slice();
   if (!state.cityData || typeof state.cityData !== "object") state.cityData = {};
   if (!state.plans || typeof state.plans !== "object") state.plans = {};
-  if (!state.cityData.bangkok) state.cityData.bangkok = { done:state.done||[], want:state.want||[], doneAt:state.doneAt||{}, mine:state.mine||[], open:state.open||[] };
-  if (!state.selectedCityId || !state.cities.some(c => c.id === state.selectedCityId)) state.selectedCityId = "bangkok";
+  if (!state.cityData.bangkok && state.cities.some(c => c.id === "bangkok")) state.cityData.bangkok = { done:state.done||[], want:state.want||[], doneAt:state.doneAt||{}, mine:state.mine||[], open:state.open||[] };
+  if (!state.selectedCityId || !state.cities.some(c => c.id === state.selectedCityId)) state.selectedCityId = state.cities[0] ? state.cities[0].id : "";
   let selectedCityId = state.selectedCityId;
   const cityState = () => {
+    if (!selectedCityId) return {done:[],want:[],doneAt:{},mine:[],open:[]};
     if (!state.cityData[selectedCityId]) state.cityData[selectedCityId] = {done:[],want:[],doneAt:{},mine:[],open:[]};
     const d = state.cityData[selectedCityId];
     if (!Array.isArray(d.done)) d.done=[]; if (!Array.isArray(d.want)) d.want=[];
     if (!d.doneAt) d.doneAt={}; if (!Array.isArray(d.mine)) d.mine=[]; if (!Array.isArray(d.open)) d.open=[];
     return d;
   };
-  const currentCity = () => state.cities.find(c => c.id === selectedCityId) || state.cities[0];
+  const NO_CITY = { id:"", countryId:"", name:"Город не выбран", subtitle:"", center:null };
+  const currentCity = () => state.cities.find(c => c.id === selectedCityId) || state.cities[0] || NO_CITY;
   const planKey = (date) => selectedCityId + "|" + date;
   let filter = "all";
   let query = "";
@@ -507,6 +699,78 @@
   const allPoints = () => [...(selectedCityId === "bangkok" ? BASE_POINTS : []), ...cityState().mine.map(m => ({ ...m, mine: true }))];
   const doneCount = () => allPoints().filter(p => isDone(p.id)).length;
 
+  // ---------- Собственные диалоги (вместо confirm/prompt/alert) ----------
+  const ICON_TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M5.5 7l1 13h11l1-13"/><path d="M9 7V4.5h6V7"/></svg>';
+  const ICON_INFO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/></svg>';
+  let uiDialogOpen = false;
+  function uiDialog(o) {
+    return new Promise(resolve => {
+      if (uiDialogOpen) { resolve(null); return; }
+      uiDialogOpen = true;
+      const root = document.getElementById("ui-dialog"), form = document.getElementById("ui-dialog-form");
+      const okBtn = document.getElementById("ui-dialog-ok"), cancelBtn = document.getElementById("ui-dialog-cancel");
+      const errEl = document.getElementById("ui-dialog-error"), fieldsEl = document.getElementById("ui-dialog-fields");
+      const listEl = document.getElementById("ui-dialog-list"), prevFocus = document.activeElement;
+      const icon = document.getElementById("ui-dialog-icon");
+      icon.className = "ui-dialog-icon" + (o.danger ? " danger" : ""); icon.innerHTML = o.danger ? ICON_TRASH : ICON_INFO;
+      document.getElementById("ui-dialog-title").textContent = o.title || "";
+      const textEl = document.getElementById("ui-dialog-text"); textEl.textContent = o.text || ""; textEl.classList.toggle("hidden", !o.text);
+      listEl.innerHTML = (o.items || []).map(t => "<li>" + esc(t) + "</li>").join(""); listEl.classList.toggle("hidden", !(o.items && o.items.length));
+      fieldsEl.innerHTML = (o.fields || []).map((f, i) => `<label for="ui-f-${i}">${esc(f.label)}</label><input class="field" id="ui-f-${i}" data-name="${esc(f.name)}" value="${esc(f.value || "")}" placeholder="${esc(f.placeholder || "")}" maxlength="${f.maxlength || 80}" ${f.inputmode ? `inputmode="${f.inputmode}"` : ""} autocomplete="off">`).join("");
+      errEl.textContent = "";
+      okBtn.textContent = o.okText || "OK"; okBtn.className = "btn " + (o.danger ? "danger-solid" : "primary");
+      cancelBtn.textContent = o.cancelText || "Отмена"; cancelBtn.classList.toggle("hidden", o.cancelText === null);
+      root.classList.remove("hidden"); document.documentElement.classList.add("ui-lock");
+      const finish = val => {
+        root.classList.add("hidden"); document.documentElement.classList.remove("ui-lock");
+        form.onsubmit = null; cancelBtn.onclick = null; root.onclick = null; document.removeEventListener("keydown", onKey, true);
+        uiDialogOpen = false; try { if (prevFocus && prevFocus.focus) prevFocus.focus(); } catch (e) {}
+        resolve(val);
+      };
+      const onKey = e => {
+        if (e.key === "Escape") { e.preventDefault(); finish(null); return; }
+        if (e.key === "Tab") {
+          const f = Array.from(form.querySelectorAll("input,button")).filter(x => !x.classList.contains("hidden") && !x.disabled);
+          if (!f.length) return; const first = f[0], last = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      };
+      document.addEventListener("keydown", onKey, true);
+      form.onsubmit = e => {
+        e.preventDefault();
+        const vals = {}; fieldsEl.querySelectorAll("input").forEach(i => { vals[i.dataset.name] = i.value; });
+        const err = o.validate ? o.validate(vals) : "";
+        if (err) { errEl.textContent = err; return; }
+        finish(o.fields && o.fields.length ? vals : true);
+      };
+      cancelBtn.onclick = () => finish(null);
+      root.onclick = e => { if (e.target === root) finish(null); };
+      setTimeout(() => { const first = fieldsEl.querySelector("input"); (first || (o.danger ? cancelBtn : okBtn)).focus(); }, 30);
+    });
+  }
+  const uiConfirm = o => uiDialog(o).then(v => v === true);
+  const uiAlert = (title, text) => uiDialog({ title, text, okText: "Понятно", cancelText: null });
+
+  const plural = (n, one, few, many) => { const m = Math.abs(n) % 100, d = m % 10; if (m > 10 && m < 20) return many; if (d > 1 && d < 5) return few; if (d === 1) return one; return many; };
+  const cityPlaceCount = city => { const data = state.cityData[city.id] || {}; return (city.id === "bangkok" ? BASE_POINTS.length : 0) + (Array.isArray(data.mine) ? data.mine.length : 0); };
+  function cityImpact(cityId) {
+    const data = state.cityData[cityId] || {};
+    const base = cityId === "bangkok" ? BASE_POINTS.length : 0, mine = Array.isArray(data.mine) ? data.mine.length : 0;
+    const keys = Object.keys(state.plans || {}).filter(k => k.startsWith(cityId + "|"));
+    const lens = keys.map(k => Array.isArray(state.plans[k]) ? state.plans[k].length : 0);
+    return { base, mine, places: base + mine, done: Array.isArray(data.done) ? data.done.length : 0, want: Array.isArray(data.want) ? data.want.length : 0,
+      planDays: lens.filter(n => n > 0).length, planItems: lens.reduce((a, b) => a + b, 0) };
+  }
+  function impactItems(imp) {
+    const items = [];
+    if (imp.places) items.push(`${imp.places} ${plural(imp.places, "место", "места", "мест")}${imp.mine && imp.base ? " (из них своих: " + imp.mine + ")" : ""}`);
+    if (imp.done) items.push(`${imp.done} ${plural(imp.done, "отметка", "отметки", "отметок")} «пройдено»`);
+    if (imp.want) items.push(`${imp.want} ${plural(imp.want, "отметка", "отметки", "отметок")} «Хочу»`);
+    if (imp.planItems) items.push(`планы на ${imp.planDays} ${plural(imp.planDays, "день", "дня", "дней")} (${imp.planItems} ${plural(imp.planItems, "точка", "точки", "точек")})`);
+    return items;
+  }
+
   function ringHTML(done, total, size) {
     const pct = total ? (done / total * 100) : 0;
     return `<div class="ring" style="--p:${pct};width:${size}px;height:${size}px;"><span>${done}/${total}</span></div>`;
@@ -517,6 +781,7 @@
     const dark = state.theme === "dark";
     document.getElementById("icon-moon").classList.toggle("hidden", dark);
     document.getElementById("icon-sun").classList.toggle("hidden", !dark);
+    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute("content", dark ? "#1b38b8" : "#2457f5");
   }
 
   function cardHTML(p) {
@@ -613,65 +878,107 @@
     });
   }
 
+  function showHome() {
+    document.getElementById("home-hero").classList.remove("hidden");
+    document.getElementById("home-cities-heading").classList.remove("hidden");
+    document.getElementById("top-title").textContent = TITLES.cities;
+  }
+  function refreshHomeStats() {
+    const totalCities = state.cities.length;
+    const totalPlaces = state.cities.reduce((sum, city) => sum + cityPlaceCount(city), 0);
+    const visited = state.cities.reduce((sum, city) => { const data = state.cityData[city.id] || {}; return sum + (Array.isArray(data.done) ? data.done.length : 0); }, 0);
+    const pct = totalPlaces ? Math.round(visited / totalPlaces * 100) : 0;
+    const progressRing = document.querySelector("#home-progress .ring"); if (progressRing) progressRing.style.setProperty("--p", pct);
+    const percentEl = document.getElementById("home-progress-percent"); if (percentEl) percentEl.textContent = pct + "%";
+    const caption = document.getElementById("home-progress-caption"); if (caption) caption.textContent = visited + " из " + totalPlaces + " мест посещено";
+    const countEl = document.getElementById("home-cities-count"); if (countEl) countEl.textContent = totalCities + " " + plural(totalCities, "город", "города", "городов");
+  }
+  function renderCountryCards() {
+    const grouped = state.countries.map(country => {
+      const cities = state.cities.filter(c => c.countryId === country.id);
+      const places = cities.reduce((n, c) => n + cityPlaceCount(c), 0);
+      return `<div class="country-row"><button class="country-card" data-country="${esc(country.id)}" title="${esc(country.name)}"><span class="country-card-main"><span class="country-flag country-emoji">${esc(country.emoji || "🌍")}</span><span class="country-info"><strong>${esc(country.name)}</strong><small>${cities.length} ${plural(cities.length, "город", "города", "городов")} · ${places} ${plural(places, "место", "места", "мест")}</small></span></span><span class="chevron" aria-hidden="true">›</span></button><button class="delete-mini" data-delete-country="${esc(country.id)}" aria-label="Удалить страну «${esc(country.name)}»" title="Удалить страну">${ICON_TRASH}<span class="delete-label">Удалить</span></button></div>`;
+    }).join("");
+    document.getElementById("cities-content").innerHTML = grouped || '<p class="empty">Добавьте первую страну.</p>';
+    document.querySelectorAll("[data-country]").forEach(b => b.addEventListener("click", () => openCountry(b.dataset.country)));
+    document.querySelectorAll("[data-delete-country]").forEach(b => b.addEventListener("click", () => deleteCountry(b.dataset.deleteCountry)));
+  }
   function renderCities() {
     // Страница страны находится внутри cities-list, поэтому скрываем только её соседние блоки.
     document.getElementById("country-view").classList.add("hidden");
     document.getElementById("cities-content").classList.remove("hidden");
     document.querySelector("#cities-list .city-tools").classList.remove("hidden");
     document.getElementById("cities-list").classList.remove("hidden");
-    const grouped = state.countries.map(country => {
-      const cities = state.cities.filter(c => c.countryId === country.id);
-      return `<div class="country-row"><button class="country-card" data-country="${esc(country.id)}"><span class="country-card-main"><span class="country-flag country-emoji">${esc(country.emoji || "🌍")}</span><span><strong>${esc(country.name)}</strong><small>${cities.length} ${cities.length===1 ? "город" : (cities.length>=2 && cities.length<=4 ? "города" : "городов")}</small></span></span><span class="chevron">›</span></button><button class="delete-mini" data-delete-country="${esc(country.id)}" aria-label="Удалить страну"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M5.5 7l1 13h11l1-13"/><path d="M9 7V4.5h6V7"/></svg><span class="delete-label">Удалить</span></button></div>`;
-    }).join("");
-    document.getElementById("cities-content").innerHTML = grouped || '<p class="empty">Добавьте первую страну.</p>';
-    document.querySelectorAll("[data-country]").forEach(b => b.addEventListener("click", () => openCountry(b.dataset.country)));
-    document.querySelectorAll("[data-delete-country]").forEach(b => b.addEventListener("click", () => deleteCountry(b.dataset.deleteCountry)));
+    renderCountryCards();
+    refreshHomeStats();
   }
 
-  function openCountry(countryId) {
+  function openCountry(countryId, keepScroll) {
     const country = state.countries.find(c => c.id === countryId);
     if (!country) return;
+    const y = window.scrollY;
     const cities = state.cities.filter(c => c.countryId === countryId);
-    // Не скрываем cities-list целиком: country-view вложен в него.
     document.getElementById("cities-content").classList.add("hidden");
+    document.getElementById("home-hero").classList.add("hidden");
+    document.getElementById("home-cities-heading").classList.add("hidden");
     document.querySelector("#cities-list .city-tools").classList.add("hidden");
     const view = document.getElementById("country-view");
     view.classList.remove("hidden");
     document.getElementById("top-title").textContent = country.name;
-    view.innerHTML = `<button class="back" id="country-back">← Ко всем странам</button><div class="country-detail-head"><div><h1>${esc(country.emoji || "🌍")} ${esc(country.name)}</h1><p class="muted">Города этой страны</p></div><button class="delete-mini" id="delete-current-country" aria-label="Удалить страну" title="Удалить страну"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M5.5 7l1 13h11l1-13"/><path d="M9 7V4.5h6V7"/></svg><span class="delete-label">Удалить</span></button></div><button class="btn primary country-add-city" id="country-add-city">+ Добавить город</button><div id="country-cities">${cities.length ? cities.map(c => { const old=selectedCityId; selectedCityId=c.id; const pts=allPoints(); const dn=doneCount(); selectedCityId=old; return `<div class="city-row"><button class="city" data-city="${esc(c.id)}">${ringHTML(dn,pts.length,56)}<div style="flex:1;text-align:left"><p class="city-title">${esc(c.name)}${c.subtitle ? " · "+esc(c.subtitle):""}</p><p class="muted" style="margin:4px 0 0;">${dn} из ${pts.length} пройдено · ${pts.length} мест</p></div></button><button class="btn import-city-btn" data-import-city="${esc(c.id)}" type="button">Импорт мест</button><button class="delete-mini" data-delete-city="${esc(c.id)}" aria-label="Удалить город"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M5.5 7l1 13h11l1-13"/><path d="M9 7V4.5h6V7"/></svg><span class="delete-label">Удалить</span></button></div>`; }).join("") : '<p class="empty">В этой стране пока нет городов. Добавьте первый.</p>'}</div>`;
-    document.getElementById("delete-current-country").addEventListener("click", () => deleteCountry(countryId));
-    view.querySelectorAll("[data-delete-city]").forEach(b => b.addEventListener("click", () => deleteCity(b.dataset.deleteCity, countryId)));
-    view.querySelectorAll("[data-import-city]").forEach(b => b.addEventListener("click", () => importAICityPlaces(b.dataset.importCity)));
-    document.getElementById("country-back").addEventListener("click", () => {
-      view.classList.add("hidden");
-      document.getElementById("cities-content").classList.remove("hidden");
-      document.querySelector("#cities-list .city-tools").classList.remove("hidden");
-      document.getElementById("top-title").textContent=TITLES.cities;
-      window.scrollTo(0,0);
-    });
-    document.getElementById("country-add-city").addEventListener("click", () => addCityToCountry(countryId));
-    view.querySelectorAll("[data-city]").forEach(b => b.addEventListener("click", () => openRoute(b.dataset.city)));
-    window.scrollTo(0,0);
+    const rows = cities.map(c => {
+      const old = selectedCityId; selectedCityId = c.id; const pts = allPoints(); const dn = doneCount(); selectedCityId = old;
+      const label = c.name + (c.subtitle ? " · " + c.subtitle : "");
+      return `<div class="city-row"><div class="city-card"><button class="city" data-city="${esc(c.id)}">${ringHTML(dn, pts.length, 56)}<div class="city-info"><p class="city-title" title="${esc(label)}">${esc(label)}</p><p class="muted" style="margin:4px 0 0;">${dn} из ${pts.length} пройдено · ${pts.length} ${plural(pts.length, "место", "места", "мест")}</p></div></button><button class="trash-btn city-trash" data-delete-city="${esc(c.id)}" type="button" aria-label="Удалить город «${esc(c.name)}»" title="Удалить город">${ICON_TRASH}</button></div><button class="btn import-city-btn" data-import-city="${esc(c.id)}" type="button">Импорт мест</button></div>`;
+    }).join("");
+    view.innerHTML = `<button class="back" id="country-back">← Ко всем странам</button><div class="country-detail-head"><div><h1>${esc(country.emoji || "🌍")} ${esc(country.name)}</h1><p class="muted">Города этой страны</p></div><button class="trash-btn" id="delete-current-country" type="button" aria-label="Удалить страну «${esc(country.name)}»" title="Удалить страну">${ICON_TRASH}</button></div><button class="btn primary country-add-city" id="country-add-city">+ Добавить город</button><div id="country-cities">${rows || '<p class="empty">В этой стране пока нет городов. Добавьте первый.</p>'}</div>`;
+    // Один обработчик на контейнер: кнопка определяется по своему data-атрибуту, соседние элементы затронуть нельзя.
+    view.onclick = e => {
+      const del = e.target.closest("[data-delete-city]");
+      if (del && view.contains(del)) { deleteCity(del.dataset.deleteCity, countryId); return; }
+      const imp = e.target.closest("[data-import-city]");
+      if (imp && view.contains(imp)) { importAICityPlaces(imp.dataset.importCity); return; }
+      if (e.target.closest("#delete-current-country")) { deleteCountry(countryId); return; }
+      if (e.target.closest("#country-back")) { renderCities(); showHome(); window.scrollTo(0, 0); return; }
+      if (e.target.closest("#country-add-city")) { addCityToCountry(countryId); return; }
+      const open = e.target.closest("[data-city]");
+      if (open && view.contains(open)) openRoute(open.dataset.city);
+    };
+    window.scrollTo(0, keepScroll ? y : 0);
   }
 
-  function deleteCity(cityId, countryId) {
+  async function deleteCity(cityId, countryId) {
     const city = state.cities.find(c => c.id === cityId); if (!city) return;
-    if (!confirm(`Удалить город «${city.name}»? Будут удалены его места, отметки и планы.`)) return;
-    state.cities = state.cities.filter(c => c.id !== cityId);
+    const imp = cityImpact(cityId);
+    const items = impactItems(imp);
+    const text = items.length
+      ? "Будет удалено безвозвратно. Если нужна страховка, сначала сделайте копию данных в разделе «Профиль»."
+      : "В этом городе нет мест, отметок и планов. Город будет удалён.";
+    if (cityId === "bangkok" && imp.base) items.push("встроенные места Бангкока не вернутся, их можно восстановить только из сохранённой копии");
+    const ok = await uiConfirm({ title: `Удалить город «${city.name}»?`, text, items, okText: "Удалить город", danger: true });
+    if (!ok) return;
+    const idx = state.cities.findIndex(c => c.id === cityId); if (idx < 0) return;
+    state.cities.splice(idx, 1);
     delete state.cityData[cityId];
     Object.keys(state.plans || {}).forEach(k => { if (k.startsWith(cityId + "|")) delete state.plans[k]; });
-    if (selectedCityId === cityId) { selectedCityId = state.cities[0]?.id || "bangkok"; state.selectedCityId = selectedCityId; }
-    save(); openCountry(countryId);
+    if (selectedCityId === cityId) { const next = state.cities.find(c => c.countryId === countryId) || state.cities[0]; selectedCityId = next ? next.id : ""; state.selectedCityId = selectedCityId; }
+    save(); renderCountryCards(); refreshHomeStats(); openCountry(countryId, true);
+    showToast(`Город «${city.name}» удалён`);
   }
-  function deleteCountry(countryId) {
+  async function deleteCountry(countryId) {
     const country = state.countries.find(c => c.id === countryId); if (!country) return;
     const ids = state.cities.filter(c => c.countryId === countryId).map(c => c.id);
-    if (!confirm(`Удалить страну «${country.name}» и все её города (${ids.length})? Будут удалены также места, отметки и планы. Это действие нельзя отменить.`)) return;
+    const tot = { places: 0, done: 0, want: 0, planDays: 0, planItems: 0 };
+    ids.forEach(id => { const i = cityImpact(id); Object.keys(tot).forEach(k => { tot[k] += i[k]; }); });
+    const items = impactItems(tot);
+    if (ids.length) items.unshift(`${ids.length} ${plural(ids.length, "город", "города", "городов")}`);
+    const ok = await uiConfirm({ title: `Удалить страну «${country.name}»?`, text: "Страна и всё, что в ней, будут удалены безвозвратно.", items, okText: "Удалить страну", danger: true });
+    if (!ok) return;
     state.countries = state.countries.filter(c => c.id !== countryId);
     state.cities = state.cities.filter(c => c.countryId !== countryId);
     ids.forEach(id => { delete state.cityData[id]; Object.keys(state.plans || {}).forEach(k => { if (k.startsWith(id + "|")) delete state.plans[k]; }); });
-    if (!state.cities.some(c => c.id === selectedCityId)) { selectedCityId = state.cities[0]?.id || "bangkok"; state.selectedCityId = selectedCityId; }
-    save(); renderCities();
+    if (!state.cities.some(c => c.id === selectedCityId)) { selectedCityId = state.cities[0] ? state.cities[0].id : ""; state.selectedCityId = selectedCityId; }
+    save(); renderCities(); showHome(); window.scrollTo(0, 0);
+    showToast(`Страна «${country.name}» удалена`);
   }
   let importTargetCityId = null;
   let importValidatedRows = null;
@@ -736,20 +1043,29 @@
     selectedCityId=cityId; state.selectedCityId=cityId; save(); openRoute(cityId);
   }
 
-  function addCityToCountry(countryId, fromNewCountry = false) {
+  async function addCityToCountry(countryId, fromNewCountry = false) {
     const country = state.countries.find(c => c.id === countryId);
     if (!country) return;
-    const name = prompt(`Название города в стране «${country.name}»:`);
-    if (!name || !name.trim()) { if (fromNewCountry) renderCities(); return; }
-    const clean = name.trim();
-    if (state.cities.some(c => c.countryId === country.id && norm(c.name) === norm(clean))) { alert("Этот город уже добавлен в эту страну."); return; }
-    const latText = (prompt("Широта центра города (необязательно, например 13.75):") || "").trim().replace(",", ".");
-    const lngText = (prompt("Долгота центра города (необязательно, например 100.50):") || "").trim().replace(",", ".");
-    let center = null;
-    if (latText || lngText) { const lat=Number(latText), lng=Number(lngText); if (!latText || !lngText || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat)>90 || Math.abs(lng)>180) { alert("Координаты центра указаны неверно. Город не добавлен."); return; } center={lat,lng}; }
-    const id = "city-"+Date.now();
-    state.cities.push({id, countryId:country.id, name:clean, subtitle:"", center});
-    state.cityData[id] = {done:[],want:[],doneAt:{},mine:[],open:[]};
+    const v = await uiDialog({
+      title: "Новый город", text: `Страна: ${country.emoji || ""} ${country.name}`, okText: "Добавить",
+      fields: [{ name: "name", label: "Название города", placeholder: "Например: Бангкок", maxlength: 60 },
+               { name: "lat", label: "Широта центра (необязательно)", placeholder: "13.75", inputmode: "decimal" },
+               { name: "lng", label: "Долгота центра (необязательно)", placeholder: "100.50", inputmode: "decimal" }],
+      validate: vals => {
+        const n = vals.name.trim(); if (!n) return "Введите название города.";
+        if (state.cities.some(c => c.countryId === country.id && norm(c.name) === norm(n))) return "Этот город уже добавлен в эту страну.";
+        const la = vals.lat.trim().replace(",", "."), lo = vals.lng.trim().replace(",", ".");
+        if (la || lo) { const a = Number(la), b = Number(lo); if (!la || !lo || !Number.isFinite(a) || !Number.isFinite(b) || Math.abs(a) > 90 || Math.abs(b) > 180) return "Координаты центра указаны неверно. Заполните оба поля или оставьте пустыми."; }
+        return "";
+      }
+    });
+    if (!v) { if (fromNewCountry) renderCities(); return; }
+    const la = v.lat.trim().replace(",", "."), lo = v.lng.trim().replace(",", ".");
+    const center = la ? { lat: Number(la), lng: Number(lo) } : null;
+    const id = "city-" + Date.now();
+    state.cities.push({ id, countryId: country.id, name: v.name.trim(), subtitle: "", center });
+    state.cityData[id] = { done:[], want:[], doneAt:{}, mine:[], open:[] };
+    if (!selectedCityId) { selectedCityId = id; state.selectedCityId = id; }
     save(); openCountry(countryId);
   }
 
@@ -764,6 +1080,7 @@
   const TITLES = { cities: "Города", mine: "Места", plan: "План", profile: "Профиль" };
 
   function showTab(name) {
+    closePlanCityMenu();
     currentTab = name;
     ["cities","mine","plan","profile","add"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== name));
     document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
@@ -777,6 +1094,8 @@
   function openRoute(cityId) {
     if (cityId) selectedCityId = cityId; state.selectedCityId = selectedCityId; save();
     document.getElementById("cities-list").classList.add("hidden");
+    document.getElementById("home-hero").classList.add("hidden");
+    document.getElementById("home-cities-heading").classList.add("hidden");
     document.getElementById("country-view").classList.add("hidden");
     document.getElementById("route-view").classList.remove("hidden");
     document.getElementById("top-title").textContent = currentCity().name;
@@ -788,6 +1107,8 @@
   function closeRoute() {
     document.getElementById("route-view").classList.add("hidden");
     document.getElementById("cities-list").classList.remove("hidden");
+    document.getElementById("home-hero").classList.remove("hidden");
+    document.getElementById("home-cities-heading").classList.remove("hidden");
     document.getElementById("top-title").textContent = TITLES.cities;
     renderCities();
     window.scrollTo(0, 0);
@@ -820,11 +1141,17 @@
     if (act === "want") { cityState().want = isWant(id) ? cityState().want.filter(x => x !== id) : [...cityState().want, id]; }
     if (act === "more") { cityState().open = cityState().open.includes(id) ? cityState().open.filter(x => x !== id) : [...cityState().open, id]; }
     if (act === "del") {
-      if (!confirm("Удалить это место?")) return;
-      cityState().mine = cityState().mine.filter(m => m.id !== id);
-      cityState().done = cityState().done.filter(x => x !== id);
-      cityState().want = cityState().want.filter(x => x !== id);
-      delete cityState().doneAt[id];
+      uiConfirm({ title: "Удалить это место?", text: "Место будет удалено вместе с отметками и записями в планах.", okText: "Удалить", danger: true }).then(ok => {
+        if (!ok) return;
+        const cs = cityState();
+        cs.mine = cs.mine.filter(m => m.id !== id);
+        cs.done = cs.done.filter(x => x !== id);
+        cs.want = cs.want.filter(x => x !== id);
+        delete cs.doneAt[id];
+        Object.keys(state.plans || {}).forEach(k => { if (k.startsWith(selectedCityId + "|") && Array.isArray(state.plans[k])) state.plans[k] = state.plans[k].filter(x => String(x.id) !== String(id)); });
+        save(); renderAll();
+      });
+      return;
     }
     save();
     renderAll();
@@ -850,18 +1177,21 @@
     try {
       const data = JSON.parse(document.getElementById("backup").value);
       if (!data || typeof data !== "object") throw new Error();
+      const prevTheme = state.theme;
       state = Object.assign({}, DEFAULTS, data);
-      if (!state.cityData) state.cityData = {}; if (!state.cityData.bangkok) state.cityData.bangkok = {done:state.done||[],want:state.want||[],doneAt:state.doneAt||{},mine:state.mine||[],open:state.open||[]};
+      state.theme = (data.theme === "dark" || data.theme === "light") ? data.theme : prevTheme;
+      if (!state.cityData) state.cityData = {}; if (!state.cityData.bangkok && (state.cities || []).some(c => c.id === "bangkok")) state.cityData.bangkok = {done:state.done||[],want:state.want||[],doneAt:state.doneAt||{},mine:state.mine||[],open:state.open||[]};
       if (!state.countries) state.countries = DEFAULTS.countries.slice(); if (!state.cities) state.cities = DEFAULTS.cities.slice(); if (!state.plans) state.plans = {};
-      selectedCityId = state.selectedCityId || "bangkok"; save();
+      if (!state.cities.some(c => c.id === state.selectedCityId)) state.selectedCityId = state.cities[0] ? state.cities[0].id : ""; selectedCityId = state.selectedCityId; save();
       renderAll();
-      alert("Данные загружены");
+      showToast("Данные загружены");
     } catch (err) {
-      alert("Не получилось прочитать копию. Проверьте, что вставлен весь текст целиком.");
+      uiAlert("Не получилось прочитать копию", "Проверьте, что вставлен весь текст целиком.");
     }
   });
-  document.getElementById("btn-reset").addEventListener("click", () => {
-    if (!confirm("Сбросить все отметки «пройдено»?")) return;
+  document.getElementById("btn-reset").addEventListener("click", async () => {
+    const ok = await uiConfirm({ title: "Сбросить отметки?", text: "Все отметки «пройдено» в выбранном городе будут сняты.", okText: "Сбросить", danger: true });
+    if (!ok) return;
     cityState().done = []; cityState().doneAt = {};
     save(); renderAll();
   });
@@ -874,36 +1204,36 @@
     document.getElementById("top-title").textContent = "Новое место";
   }
   document.getElementById("mine-add").addEventListener("click", () => openAdd("mine"));
-  document.getElementById("add-country").addEventListener("click", () => {
-    const name = prompt("Название новой страны:"); if (!name || !name.trim()) return;
-    const clean = name.trim();
-    if (state.countries.some(c => norm(c.name) === norm(clean))) { alert("Такая страна уже есть."); return; }
-    const emojiRaw = prompt("Введите один эмодзи для страны (например 🇯🇵, 🇮🇹, 🇫🇷):", "🌍");
-    if (emojiRaw === null) return;
-    // Array.from() разбивает флаги стран на два региональных символа.
-    // Берём первый графемный кластер целиком: флаг, составной эмодзи или обычный символ.
-    const emojiText = emojiRaw.trim();
+  function firstEmoji(emojiText) {
     let emoji = "🌍";
-    if (emojiText) {
-      try {
-        if (window.Intl && Intl.Segmenter) {
-          emoji = Array.from(new Intl.Segmenter(undefined, {granularity:"grapheme"}).segment(emojiText))[0].segment;
-        } else {
-          const chars = Array.from(emojiText);
-          const isRegional = ch => /[\u{1F1E6}-\u{1F1FF}]/u.test(ch);
-          emoji = isRegional(chars[0]) && isRegional(chars[1]) ? chars.slice(0, 2).join("") : chars[0];
-          // Сохраняем модификаторы оттенка кожи, variation selector и ZWJ-последовательности.
-          for (let i = emoji.length; i < emojiText.length;) {
-            const cp = emojiText.codePointAt(i), ch = String.fromCodePoint(cp);
-            if (cp === 0xFE0F || cp === 0xFE0E || (cp >= 0x1F3FB && cp <= 0x1F3FF) || cp === 0x200D) {
-              emoji += ch; i += ch.length;
-              if (cp === 0x200D && i < emojiText.length) { const next = String.fromCodePoint(emojiText.codePointAt(i)); emoji += next; i += next.length; }
-            } else break;
-          }
+    if (!emojiText) return emoji;
+    try {
+      if (window.Intl && Intl.Segmenter) {
+        emoji = Array.from(new Intl.Segmenter(undefined, {granularity:"grapheme"}).segment(emojiText))[0].segment;
+      } else {
+        const chars = Array.from(emojiText);
+        const isRegional = ch => /[\u{1F1E6}-\u{1F1FF}]/u.test(ch);
+        emoji = isRegional(chars[0]) && isRegional(chars[1]) ? chars.slice(0, 2).join("") : chars[0];
+        for (let i = emoji.length; i < emojiText.length;) {
+          const cp = emojiText.codePointAt(i), ch = String.fromCodePoint(cp);
+          if (cp === 0xFE0F || cp === 0xFE0E || (cp >= 0x1F3FB && cp <= 0x1F3FF) || cp === 0x200D) {
+            emoji += ch; i += ch.length;
+            if (cp === 0x200D && i < emojiText.length) { const next = String.fromCodePoint(emojiText.codePointAt(i)); emoji += next; i += next.length; }
+          } else break;
         }
-      } catch (e) { emoji = Array.from(emojiText)[0] || "🌍"; }
-    }
-    const country = {id:"country-"+Date.now(), name:clean, emoji};
+      }
+    } catch (e) { emoji = Array.from(emojiText)[0] || "🌍"; }
+    return emoji;
+  }
+  document.getElementById("add-country").addEventListener("click", async () => {
+    const v = await uiDialog({
+      title: "Новая страна", okText: "Далее",
+      fields: [{ name: "name", label: "Название страны", placeholder: "Например: Япония", maxlength: 50 },
+               { name: "emoji", label: "Эмодзи или флаг", value: "🌍", placeholder: "🇯🇵", maxlength: 16 }],
+      validate: vals => { const n = vals.name.trim(); if (!n) return "Введите название страны."; if (state.countries.some(c => norm(c.name) === norm(n))) return "Такая страна уже есть."; return ""; }
+    });
+    if (!v) return;
+    const country = { id: "country-" + Date.now(), name: v.name.trim(), emoji: firstEmoji(v.emoji.trim()) };
     state.countries.push(country); save();
     // После ввода страны сразу переходим к вводу первого города.
     addCityToCountry(country.id, true);
@@ -946,7 +1276,7 @@
 
   // Планировщик: каждый план привязан к конкретному городу и дате.
   const localDate = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth()+1).padStart(2,"0"), String(d.getDate()).padStart(2,"0")].join("-"); };
-  const getPlan = () => { const k = planKey(document.getElementById("plan-date").value || localDate()); if (!Array.isArray(state.plans[k])) state.plans[k] = []; return state.plans[k]; };
+  const getPlan = () => { if (!selectedCityId) return []; const k = planKey(document.getElementById("plan-date").value || localDate()); if (!Array.isArray(state.plans[k])) state.plans[k] = []; return state.plans[k]; };
   const isInSelectedPlan = id => {
     const dateEl = document.getElementById("places-plan-date") || document.getElementById("plan-date");
     const date = dateEl && dateEl.value ? dateEl.value : localDate();
@@ -971,16 +1301,56 @@
     showToast(`«${place.name}» добавлено в план`);
   }
   function renderPlanCities() {
-    const sel = document.getElementById("plan-city");
-    const old = selectedCityId;
-    sel.innerHTML = state.countries.map(country => {
-      const cities = state.cities.filter(c => c.countryId === country.id);
-      return cities.length ? `<optgroup label="${esc(country.name)}">${cities.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("")}</optgroup>` : "";
-    }).join("");
-    if (!state.cities.some(c => c.id === selectedCityId)) selectedCityId = state.cities[0]?.id || "bangkok";
-    sel.value = selectedCityId;
+    if (!state.cities.some(c => c.id === selectedCityId)) selectedCityId = state.cities[0] ? state.cities[0].id : "";
     state.selectedCityId = selectedCityId;
+    const cur = state.cities.find(c => c.id === selectedCityId);
+    const curCountry = cur && state.countries.find(c => c.id === cur.countryId);
+    const btn = document.getElementById("plan-city-btn"), menu = document.getElementById("plan-city-list");
+    document.getElementById("plan-city-name").textContent = cur ? cur.name + (cur.subtitle ? " · " + cur.subtitle : "") : "Нет городов";
+    document.getElementById("plan-city-country").textContent = cur ? (curCountry ? curCountry.name : "") : "Добавьте город на вкладке «Города»";
+    document.getElementById("plan-city-flag").textContent = (curCountry && curCountry.emoji) || "🌍";
+    btn.disabled = !state.cities.length;
+    menu.innerHTML = state.countries.map(country => {
+      const cities = state.cities.filter(c => c.countryId === country.id);
+      if (!cities.length) return "";
+      return `<div class="cs-group" role="presentation"><span aria-hidden="true">${esc(country.emoji || "🌍")}</span><span>${esc(country.name)}</span></div>` + cities.map(c => {
+        const sel = c.id === selectedCityId, n = cityPlaceCount(c);
+        return `<button type="button" class="cs-option${sel ? " sel" : ""}" role="option" aria-selected="${sel}" tabindex="-1" data-city-id="${esc(c.id)}"><span class="cs-opt-name">${esc(c.name)}</span><span class="cs-count">${n} ${plural(n, "место", "места", "мест")}</span><span class="cs-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>`;
+      }).join("");
+    }).join("");
   }
+  function planCityMenuIsOpen() { return !document.getElementById("plan-city-list").classList.contains("hidden"); }
+  function openPlanCityMenu() {
+    const btn = document.getElementById("plan-city-btn"), menu = document.getElementById("plan-city-list");
+    if (btn.disabled) return;
+    menu.classList.remove("hidden"); btn.setAttribute("aria-expanded", "true"); document.getElementById("plan-city-select").classList.add("open");
+    const sel = menu.querySelector(".cs-option.sel") || menu.querySelector(".cs-option");
+    if (sel) { menu.scrollTop = Math.max(0, sel.offsetTop - menu.clientHeight / 2 + sel.offsetHeight / 2); sel.focus({ preventScroll: true }); }
+  }
+  function closePlanCityMenu(focusBtn) {
+    const menu = document.getElementById("plan-city-list"), btn = document.getElementById("plan-city-btn");
+    if (!menu || menu.classList.contains("hidden")) return;
+    menu.classList.add("hidden"); btn.setAttribute("aria-expanded", "false"); document.getElementById("plan-city-select").classList.remove("open");
+    if (focusBtn) btn.focus();
+  }
+  function selectPlanCity(id) {
+    closePlanCityMenu(true);
+    if (!id || id === selectedCityId || !state.cities.some(c => c.id === id)) return;
+    selectedCityId = id; state.selectedCityId = id; save(); renderPlanner();
+  }
+  document.getElementById("plan-city-btn").addEventListener("click", () => { planCityMenuIsOpen() ? closePlanCityMenu(false) : openPlanCityMenu(); });
+  document.getElementById("plan-city-btn").addEventListener("keydown", e => { if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !planCityMenuIsOpen()) { e.preventDefault(); openPlanCityMenu(); } });
+  document.getElementById("plan-city-list").addEventListener("click", e => { const o = e.target.closest(".cs-option"); if (o) selectPlanCity(o.dataset.cityId); });
+  document.getElementById("plan-city-list").addEventListener("keydown", e => {
+    const opts = Array.from(document.querySelectorAll("#plan-city-list .cs-option")); const i = opts.indexOf(document.activeElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); (opts[i + 1] || opts[0]).focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); (opts[i - 1] || opts[opts.length - 1]).focus(); }
+    else if (e.key === "Home") { e.preventDefault(); opts[0] && opts[0].focus(); }
+    else if (e.key === "End") { e.preventDefault(); opts.length && opts[opts.length - 1].focus(); }
+    else if (e.key === "Escape") { e.preventDefault(); closePlanCityMenu(true); }
+    else if (e.key === "Tab") closePlanCityMenu(false);
+  });
+  document.addEventListener("pointerdown", e => { const root = document.getElementById("plan-city-select"); if (root && !root.contains(e.target)) closePlanCityMenu(false); });
   function renderPlanner() {
     renderPlanCities();
     const dateEl = document.getElementById("plan-date"); if (!dateEl.value) dateEl.value = localDate();
@@ -1000,16 +1370,13 @@
     }).join("") : '<div class="plan-empty">На этот день пока ничего не запланировано.<br>Добавьте места из списка ниже — и ваш маршрут готов.</div>';
     save();
   }
-  document.getElementById("plan-city").addEventListener("change", e => {
-    selectedCityId = e.target.value; state.selectedCityId = selectedCityId; save(); renderPlanner();
-  });
   document.getElementById("plan-date").addEventListener("change", () => {
     const placesDate = document.getElementById("places-plan-date"); if (placesDate) placesDate.value = document.getElementById("plan-date").value;
     renderPlanner(); renderMine(); renderRoute();
   });
   document.getElementById("places-plan-date").addEventListener("change", () => { renderMine(); renderRoute(); });
   document.getElementById("plan-add").addEventListener("click", () => {
-    const id = document.getElementById("plan-place").value; if (!id) return;
+    const id = document.getElementById("plan-place").value; if (!id || !selectedCityId) return;
     getPlan().push({id: isNaN(Number(id)) ? id : Number(id), time:"", duration:60, note:""}); save(); renderPlanner();
   });
   document.getElementById("plan-list").addEventListener("change", e => {
